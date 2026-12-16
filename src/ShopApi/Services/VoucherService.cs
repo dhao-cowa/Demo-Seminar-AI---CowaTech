@@ -21,8 +21,8 @@ public class VoucherService
             throw new ArgumentException("% giảm phải từ 1 đến 100");
         if (req.Type == VoucherType.Fixed && (req.Value < 1_000 || req.Value > 10_000_000))
             throw new ArgumentException("Số tiền giảm phải từ 1.000 đến 10.000.000");
-        if (req.MinOrder <= 0)
-            throw new ArgumentException("Đơn tối thiểu phải lớn hơn 0");
+        if (req.MinOrder < 0)
+            throw new ArgumentException("Đơn tối thiểu không được âm");
         if (req.MaxDiscount is <= 0 or > 10_000_000)
             throw new ArgumentException("Giảm tối đa phải từ 1 đến 10.000.000");
         if (req.Quantity < 1 || req.Quantity > 1_000)

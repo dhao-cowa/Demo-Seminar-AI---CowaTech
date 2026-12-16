@@ -70,6 +70,23 @@ Ba tính năng:
 | `bdd-tdd-sdd` | Thêm spec, ngôn ngữ chung, `CLAUDE.md`, hook feedback loop | SDD + feedback loop cho agent |
 | `deep-module` | Refactor thành module sâu (`private set`, luật nằm trong chính đối tượng) | Code dễ kiểm thử, module sâu vs nông |
 
+## Skill và agent cho Claude Code (`.claude/`)
+
+Dùng bằng cách gõ `/<tên skill>` trong Claude Code mở tại thư mục repo.
+
+| Skill | Dùng để |
+|---|---|
+| `/arch-design` | Soạn và sửa thiết kế, quy ước code, thuật ngữ trong `.claude/feature/` |
+| `/arch-init` | Dựng feature từ code đã có (`codebase.md`, `business.md`) |
+| `/arch-follow` | Code theo thiết kế đã chốt (nạp trước khi viết hoặc sửa code) |
+| `/arch-check` | Rà code so với thiết kế bằng agent độc lập `arch-checker` (`.claude/agents/`) |
+| `/c-bdd-tdd` | Nhận một yêu cầu, chọn BDD hoặc TDD, dừng một lần để duyệt thiết kế, rồi làm red → green → refactor |
+| `/grill-me` | Agent hỏi dồn về kế hoạch cho đến khi hai bên hiểu như nhau (gọi skill `grilling`) |
+
+`grill-me` và `grilling` lấy từ https://github.com/mattpocock/skills (giấy phép MIT, © Matt Pocock), giữ nguyên nội dung.
+Các skill `arch-*` và agent `arch-checker` chép từ bộ cá nhân, chỉ đổi đường dẫn `~/.claude/skills/arch-design/` thành `.claude/skills/arch-design/` để chạy được trong repo.
+`c-bdd-tdd` đọc cách chạy test của project từ `CLAUDE.md` của repo, nên cần có `CLAUDE.md` mô tả hạ tầng test trước khi dùng.
+
 ## Chạy
 
 ```

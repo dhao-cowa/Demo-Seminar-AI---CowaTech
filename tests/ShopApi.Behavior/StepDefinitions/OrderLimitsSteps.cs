@@ -7,7 +7,14 @@ namespace ShopApi.Behavior.StepDefinitions;
 [Binding]
 public class OrderLimitsSteps(ShopDriver shop)
 {
+    /* Khách đặt đơn mà giỏ hàng không có dòng nào. */
     [When(@"^khách ""([^""]*)"" đặt đơn trống$")]
     public async Task WhenCustomerPlacesEmptyOrder(string customer)
-        => await shop.PlaceOrder(customer, null, Array.Empty<(string, int)>());
+    {
+        // Arrange: giỏ hàng không có dòng nào
+        var noLines = Array.Empty<(string Product, int Quantity)>();
+
+        // Act: đặt đơn
+        await shop.PlaceOrder(customer, null, noLines);
+    }
 }

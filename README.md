@@ -135,6 +135,7 @@ Các quy ước dưới đây lấy từ tài liệu chính thức của Reqnrol
 - Step dùng chung cho nhiều feature (dựng mặt hàng và voucher, đặt đơn, thời gian trôi, đơn được nhận hay bị từ chối, tồn kho, lượt voucher) nằm trong `CommonSteps.cs`. Lý do: step definition của Reqnroll là toàn cục, một câu chỉ được định nghĩa một lần, viết lặp ở nhiều feature sẽ bị báo trùng.
 - Nội dung trong `[Given]`, `[When]`, `[Then]` là câu của step, không gồm từ khoá. Reqnroll **bỏ qua từ khoá** khi ghép step, nên hai hàm trùng câu sẽ bị coi là trùng dù khác từ khoá.
 - Một hành động dùng ở cả `Given` và `When` thì gắn nhiều attribute lên một hàm, với câu khác nhau.
+- Mỗi hàm step viết theo **Arrange - Act - Assert** giống test ở `tests/ShopApi.Tests`, có comment `// Arrange`, `// Act`, `// Assert`: Arrange đọc tham số và bảng của step; Act gọi một hành động lên ứng dụng (hoặc đọc kết quả của hành động gần nhất); Assert chỉ có ở step `Then`. Step `Given` và `When` chỉ có Arrange và Act. Tên hàm tiếng Anh, comment tiếng Việt dạng `/* */`.
 - Biểu thức bắt đầu bằng `^` hoặc kết thúc bằng `$` được hiểu là regular expression; ngược lại là Cucumber Expression.
 - Số tham số của hàm bằng số nhóm bắt `( )`, cộng một `DataTable` nếu step có bảng. Dùng `(?: )` cho nhóm không bắt.
 - Hàm step bất đồng bộ trả về `Task`. Trạng thái dùng chung trong một tình huống đặt trong lớp được tiêm qua constructor (`ShopDriver`), không dùng `ScenarioContext.Current` hay biến static.

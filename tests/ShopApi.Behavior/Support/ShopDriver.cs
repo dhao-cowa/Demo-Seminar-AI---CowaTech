@@ -137,4 +137,14 @@ public sealed class ShopDriver : IDisposable
     // ---------- Đọc kết quả ----------
 
     public JsonElement LastJson() => JsonDocument.Parse(LastBody).RootElement.Clone();
+
+    /// Như LastJson nhưng trả null khi phản hồi trống hoặc không phải JSON, để bước Assert báo lỗi dễ hiểu hơn.
+    public JsonElement? TryLastJson()
+    {
+        if (string.IsNullOrWhiteSpace(LastBody))
+            return null;
+
+        try { return LastJson(); }
+        catch (JsonException) { return null; }
+    }
 }

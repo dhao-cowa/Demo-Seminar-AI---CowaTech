@@ -95,6 +95,12 @@ dotnet run --project src/ShopApi
 
 Mở địa chỉ in ra ở console. Muốn đổi nơi lưu file: đặt cấu hình `DataFile`.
 
+Repo có sẵn dữ liệu mặc định ở `src/ShopApi/App_Data/shop.json` (4 mặt hàng mẫu, chưa có voucher và đơn hàng), nên chạy được ngay không cần chuẩn bị gì. Khi dùng app, file này bị ghi đè bằng dữ liệu bạn tạo. Muốn quay về dữ liệu mặc định:
+
+```
+git checkout -- src/ShopApi/App_Data/shop.json
+```
+
 ## Điểm yếu cố ý của nhánh `main`
 
 Logic tính giảm giá bị chép ở hai nơi (`VoucherService.Apply` và `OrderService.Create`) và hai nơi kiểm tra không giống nhau.

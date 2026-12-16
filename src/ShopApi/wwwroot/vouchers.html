@@ -9,32 +9,57 @@
 <body>
 <nav id="nav"></nav>
 
-<h1>Thêm voucher</h1>
+<main class="page">
+  <h1>Thêm voucher</h1>
 
-<label>Mã voucher</label>
-<input id="code" class="wide">
-<label>Loại</label>
-<select id="type">
-  <option value="Percent">Giảm theo %</option>
-  <option value="Fixed">Giảm số tiền</option>
-</select>
-<label>Giá trị (% từ 1 đến 100, hoặc số tiền đ)</label>
-<input id="value" type="number" value="10">
-<label>Đơn tối thiểu (đ)</label>
-<input id="min" type="number" min="1" value="100000">
-<label>Giảm tối đa (đ, chỉ áp dụng cho loại %, bỏ trống = không giới hạn)</label>
-<input id="max" type="number" min="1">
-<label>Số lượt dùng</label>
-<input id="qty" type="number" value="10">
-<label>Hết hạn (bỏ trống = không hết hạn)</label>
-<input id="exp" type="date">
-<p><button class="primary" type="button" onclick="create()">Thêm voucher</button> <span id="msg"></span></p>
+  <div class="card">
+    <div class="form-grid">
+      <div>
+        <label>Mã voucher</label>
+        <input id="code">
+      </div>
+      <div>
+        <label>Loại</label>
+        <select id="type">
+          <option value="Percent">Giảm theo %</option>
+          <option value="Fixed">Giảm số tiền</option>
+        </select>
+      </div>
+      <div>
+        <label>Giá trị (% từ 1 đến 100, hoặc số tiền đ)</label>
+        <input id="value" type="number" value="10">
+      </div>
+      <div>
+        <label>Đơn tối thiểu (đ)</label>
+        <input id="min" type="number" min="1" value="100000">
+      </div>
+      <div>
+        <label>Giảm tối đa (đ, chỉ cho loại %, bỏ trống = không giới hạn)</label>
+        <input id="max" type="number" min="1">
+      </div>
+      <div>
+        <label>Số lượt dùng</label>
+        <input id="qty" type="number" value="10">
+      </div>
+      <div>
+        <label>Hết hạn (bỏ trống = không hết hạn)</label>
+        <input id="exp" type="date">
+      </div>
+    </div>
+    <div class="actions">
+      <button class="primary" type="button" onclick="create()">Thêm voucher</button>
+      <span id="msg"></span>
+    </div>
+  </div>
 
-<h2>Danh sách voucher</h2>
-<table>
-  <thead><tr><th>Mã</th><th>Giảm</th><th>Điều kiện</th><th class="num">Đã dùng</th><th>Hết hạn</th></tr></thead>
-  <tbody id="list"></tbody>
-</table>
+  <h2>Danh sách voucher</h2>
+  <div class="card table-wrap">
+    <table>
+      <thead><tr><th>Mã</th><th>Giảm</th><th>Điều kiện</th><th class="num">Đã dùng</th><th>Hết hạn</th></tr></thead>
+      <tbody id="list"></tbody>
+    </table>
+  </div>
+</main>
 
 <script src="/common.js"></script>
 <script>
@@ -58,13 +83,16 @@ async function create() {
 
 async function load() {
   const list = await call('/api/vouchers');
-  $('list').innerHTML = list.map(v => {
-    const giam = v.type === 'Percent' ? v.value + '%' : fmt(v.value);
-    const dk = [v.minOrder ? 'đơn từ ' + fmt(v.minOrder) : '', v.maxDiscount ? 'tối đa ' + fmt(v.maxDiscount) : '']
-      .filter(Boolean).join(', ');
-    return `<tr><td>${v.code}</td><td>${giam}</td><td>${dk}</td><td class="num">${v.used}/${v.quantity}</td>
-      <td>${v.expiresAt ? new Date(v.expiresAt).toLocaleDateString('vi-VN') : ''}</td></tr>`;
-  }).join('');
+  $('list').innerHTML = list.length
+    ? list.map(v => {
+        const giam = v.type === 'Percent' ? v.value + '%' : fmt(v.value);
+        const dk = [v.minOrder ? 'đơn từ ' + fmt(v.minOrder) : '', v.maxDiscount ? 'tối đa ' + fmt(v.maxDiscount) : '']
+          .filter(Boolean).join(', ');
+        return `<tr><td><span class="tag">${v.code}</span></td><td>${giam}</td><td>${dk}</td>
+          <td class="num">${v.used}/${v.quantity}</td>
+          <td>${v.expiresAt ? new Date(v.expiresAt).toLocaleDateString('vi-VN') : ''}</td></tr>`;
+      }).join('')
+    : '<tr><td colspan="5" class="empty">Chưa có voucher nào.</td></tr>';
 }
 
 load();

@@ -9,21 +9,38 @@
 <body>
 <nav id="nav"></nav>
 
-<h1>Thêm hàng</h1>
+<main class="page">
+  <h1>Thêm hàng</h1>
 
-<label>Tên mặt hàng</label>
-<input id="name" class="wide">
-<label>Giá (đ)</label>
-<input id="price" type="number" value="100000">
-<label>Số lượng</label>
-<input id="stock" type="number" value="10">
-<p><button class="primary" type="button" onclick="create()">Thêm</button> <span id="msg"></span></p>
+  <div class="card">
+    <div class="form-grid">
+      <div class="full">
+        <label>Tên mặt hàng</label>
+        <input id="name">
+      </div>
+      <div>
+        <label>Giá (đ)</label>
+        <input id="price" type="number" value="100000">
+      </div>
+      <div>
+        <label>Số lượng</label>
+        <input id="stock" type="number" value="10">
+      </div>
+    </div>
+    <div class="actions">
+      <button class="primary" type="button" onclick="create()">Thêm</button>
+      <span id="msg"></span>
+    </div>
+  </div>
 
-<h2>Danh sách mặt hàng</h2>
-<table>
-  <thead><tr><th>Mã</th><th>Tên</th><th class="num">Giá</th><th class="num">Số lượng</th></tr></thead>
-  <tbody id="list"></tbody>
-</table>
+  <h2>Danh sách mặt hàng</h2>
+  <div class="card table-wrap">
+    <table>
+      <thead><tr><th>Mã</th><th>Tên</th><th class="num">Giá</th><th class="num">Số lượng</th></tr></thead>
+      <tbody id="list"></tbody>
+    </table>
+  </div>
+</main>
 
 <script src="/common.js"></script>
 <script>
@@ -40,8 +57,10 @@ async function create() {
 
 async function load() {
   const list = await call('/api/products');
-  $('list').innerHTML = list.map(p =>
-    `<tr><td>${p.id}</td><td>${p.name}</td><td class="num">${fmt(p.price)}</td><td class="num">${p.stock}</td></tr>`).join('');
+  $('list').innerHTML = list.length
+    ? list.map(p => `<tr><td>${p.id}</td><td>${p.name}</td><td class="num">${fmt(p.price)}</td>
+        <td class="num ${p.stock <= 0 ? 'low' : ''}">${p.stock}</td></tr>`).join('')
+    : '<tr><td colspan="4" class="empty">Chưa có mặt hàng nào.</td></tr>';
 }
 
 load();

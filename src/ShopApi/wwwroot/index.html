@@ -9,37 +9,52 @@
 <body>
 <nav id="nav"></nav>
 
-<h1>Mua hàng</h1>
+<main class="page">
+  <h1>Mua hàng</h1>
 
-<table>
-  <thead><tr><th>Mặt hàng</th><th class="num">Giá</th><th class="num">Còn lại</th><th class="num">Số lượng mua</th></tr></thead>
-  <tbody id="products"></tbody>
-</table>
+  <div class="card table-wrap">
+    <table>
+      <thead><tr><th>Mặt hàng</th><th class="num">Giá</th><th class="num">Còn lại</th><th class="num">Số lượng mua</th></tr></thead>
+      <tbody id="products"></tbody>
+    </table>
+  </div>
 
-<label>Tên khách</label>
-<input id="customer" class="wide" value="An">
+  <div class="card">
+    <div class="checkout">
+      <div>
+        <label>Tên khách</label>
+        <input id="customer" value="An">
 
-<label>Mã voucher</label>
-<div class="row">
-  <input id="code" placeholder="VD: GIAM10">
-  <button type="button" onclick="applyVoucher()">Áp dụng</button>
-  <span id="applyMsg"></span>
-</div>
+        <label>Mã voucher</label>
+        <div class="row">
+          <input id="code" placeholder="VD: GIAM10">
+          <button type="button" onclick="applyVoucher()">Áp dụng</button>
+        </div>
+        <div style="margin-top:8px"><span id="applyMsg"></span></div>
+      </div>
 
-<div class="summary">
-  <div><span>Tạm tính</span><span id="subtotal">0đ</span></div>
-  <div><span>Giảm giá</span><span id="discount">0đ</span></div>
-  <div class="total"><span>Tổng</span><span id="total">0đ</span></div>
-</div>
+      <div>
+        <div class="summary">
+          <div><span>Tạm tính</span><span id="subtotal">0đ</span></div>
+          <div><span>Giảm giá</span><span id="discount">0đ</span></div>
+          <div class="total"><span>Tổng</span><span id="total">0đ</span></div>
+        </div>
+        <div class="actions">
+          <button class="primary" type="button" onclick="buy()">Mua hàng</button>
+          <span id="buyMsg"></span>
+        </div>
+      </div>
+    </div>
+  </div>
 
-<button class="primary" type="button" onclick="buy()">Mua hàng</button>
-<span id="buyMsg"></span>
-
-<h2>Đơn đã mua</h2>
-<table>
-  <thead><tr><th>Khách</th><th>Mặt hàng</th><th>Voucher</th><th class="num">Tạm tính</th><th class="num">Giảm</th><th class="num">Tổng</th></tr></thead>
-  <tbody id="orders"></tbody>
-</table>
+  <h2>Đơn đã mua</h2>
+  <div class="card table-wrap">
+    <table>
+      <thead><tr><th>Khách</th><th>Mặt hàng</th><th>Voucher</th><th class="num">Tạm tính</th><th class="num">Giảm</th><th class="num">Tổng</th></tr></thead>
+      <tbody id="orders"></tbody>
+    </table>
+  </div>
+</main>
 
 <script src="/common.js"></script>
 <script>
@@ -86,17 +101,21 @@ async function buy() {
 
 async function loadOrders() {
   const list = await call('/api/orders');
-  $('orders').innerHTML = list.map(o => `<tr><td>${o.customerName}</td>
-    <td>${o.items.map(i => i.name + ' x' + i.quantity).join(', ')}</td><td>${o.voucherCode || ''}</td>
-    <td class="num">${fmt(o.subtotal)}</td><td class="num">${fmt(o.discount)}</td><td class="num">${fmt(o.total)}</td></tr>`).join('');
+  $('orders').innerHTML = list.length
+    ? list.map(o => `<tr><td>${o.customerName}</td>
+        <td>${o.items.map(i => i.name + ' x' + i.quantity).join(', ')}</td>
+        <td>${o.voucherCode ? `<span class="tag">${o.voucherCode}</span>` : ''}</td>
+        <td class="num">${fmt(o.subtotal)}</td><td class="num">${fmt(o.discount)}</td><td class="num"><b>${fmt(o.total)}</b></td></tr>`).join('')
+    : '<tr><td colspan="6" class="empty">Chưa có đơn nào.</td></tr>';
 }
 
 async function loadProducts() {
   products = await call('/api/products');
   $('products').innerHTML = products.length
-    ? products.map(p => `<tr><td>${p.name}</td><td class="num">${fmt(p.price)}</td><td class="num">${p.stock}</td>
-        <td class="num"><input type="number" min="0" max="${p.stock}" value="0" data-pid="${p.id}" style="width:64px" oninput="recalc()"></td></tr>`).join('')
-    : '<tr><td colspan="4">Chưa có mặt hàng. Hãy thêm ở trang "Thêm hàng".</td></tr>';
+    ? products.map(p => `<tr><td>${p.name}</td><td class="num">${fmt(p.price)}</td>
+        <td class="num ${p.stock <= 0 ? 'low' : ''}">${p.stock}</td>
+        <td class="num"><input type="number" min="0" max="${p.stock}" value="0" data-pid="${p.id}" oninput="recalc()"></td></tr>`).join('')
+    : '<tr><td colspan="4" class="empty">Chưa có mặt hàng. Hãy thêm ở trang "Thêm hàng".</td></tr>';
 }
 
 loadProducts();

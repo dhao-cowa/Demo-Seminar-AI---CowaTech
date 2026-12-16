@@ -480,6 +480,3 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
-
-# D? li?u ch?y th?t c?a demo
-src/ShopApi/App_Data/

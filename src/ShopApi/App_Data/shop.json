@@ -1,0 +1,30 @@
+{
+  "Products": [
+    {
+      "Id": 1,
+      "Name": "B\u00E0n ph\u00EDm c\u01A1",
+      "Price": 850000,
+      "Stock": 10
+    },
+    {
+      "Id": 2,
+      "Name": "Chu\u1ED9t kh\u00F4ng d\u00E2y",
+      "Price": 320000,
+      "Stock": 20
+    },
+    {
+      "Id": 3,
+      "Name": "Tai nghe",
+      "Price": 540000,
+      "Stock": 15
+    },
+    {
+      "Id": 4,
+      "Name": "L\u00F3t chu\u1ED9t",
+      "Price": 90000,
+      "Stock": 50
+    }
+  ],
+  "Vouchers": [],
+  "Orders": []
+}

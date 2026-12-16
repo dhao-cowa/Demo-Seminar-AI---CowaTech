@@ -192,14 +192,14 @@ Lưu ý: bộ quy tắc này đã thay đổi yêu cầu cũ (ví dụ trước 
    Ở cả hai trường hợp, đơn cần được đánh dấu lỗi và hiện trên màn hình lỗi của bộ phận chăm sóc khách hàng, để bộ phận này liên hệ xử lý riêng với khách.
 4. **Khách hàng VIP.** Khách mua liên tục trong 1 tháng, với hơn 10 hoá đơn và tổng số tiền hơn 1 tỷ đồng, được đưa vào diện theo dõi khách VIP để chăm sóc đặc biệt và có chương trình khuyến mãi.
 
-**Cách xử lý ở nhánh này.** Mỗi quy tắc được viết thành đặc tả Gherkin bằng tiếng Việt (33 tình huống), chạy qua API thật với dữ liệu tạm và đồng hồ giả:
+**Cách xử lý ở nhánh này.** Mỗi quy tắc được viết thành đặc tả Gherkin (từ khoá Given/When/Then, nội dung tiếng Việt, 33 tình huống), chạy qua API thật với dữ liệu tạm và đồng hồ giả:
 
 | Quy tắc | File đặc tả |
 |---|---|
-| Giới hạn mua hàng | `tests/ShopApi.Behavior/Features/GioiHanMuaHang.feature` |
-| Công thức tính giá hoá đơn | `tests/ShopApi.Behavior/Features/TinhGiaHoaDon.feature` |
-| Đơn khi kho không đủ hàng | `tests/ShopApi.Behavior/Features/KhoKhongDuHang.feature` |
-| Khách VIP | `tests/ShopApi.Behavior/Features/KhachHangVip.feature` |
+| Giới hạn mua hàng | `tests/ShopApi.Behavior/Features/order-limits.feature` |
+| Công thức tính giá hoá đơn | `tests/ShopApi.Behavior/Features/order-pricing.feature` |
+| Đơn khi kho không đủ hàng | `tests/ShopApi.Behavior/Features/insufficient-stock.feature` |
+| Khách VIP | `tests/ShopApi.Behavior/Features/vip-customers.feature` |
 
 Phần logic hệ thống (tính giá, kiểm tra voucher, giới hạn giỏ hàng, luật VIP) được kiểm bằng TDD ở `tests/ShopApi.Tests`. Các quy ước tôi tự chọn khi đề còn mơ hồ nằm trong mục "Quy tắc nghiệp vụ (đề bài)" ở trên, để BA xác nhận.
 

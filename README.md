@@ -132,3 +132,25 @@ Mỗi vấn đề là một tình huống phát sinh khi phát triển phần m�
 | Hết hạn | Được bỏ trống; nếu nhập thì phải lớn hơn ngày hiện tại |
 
 Lưu ý: bộ quy tắc này khác với mục "Quy tắc nghiệp vụ (đề bài)" ở trên (ví dụ đơn tối thiểu trước đây phải lớn hơn 0). Đây chính là kiểu thay đổi yêu cầu mà test phải bảo vệ.
+
+### Vấn đề 2: BDD (nhánh `bdd-tdd`)
+
+**Vấn đề.** Các quy tắc nghiệp vụ theo nhu cầu, hoặc do chấp nhận đánh đổi, không phải lúc nào cũng mô tả rõ được trong code. Hệ quả:
+
+- Đọc một đoạn code, thấy có dòng thừa hoặc không hợp lý, tưởng nên loại bỏ. Loại bỏ xong thì gây lỗi.
+- Chất lượng tính năng bàn giao kém.
+- Dev hiểu sai yêu cầu nghiệp vụ do khác biệt về từ ngữ chuyên môn (ví dụ thẻ ghi nợ và thẻ tín dụng).
+
+**Giải pháp.** Dùng BDD mô tả các trường hợp và kết quả mong đợi, để thống nhất chất lượng bàn giao và tránh hiểu sai ý giữa dev và BA.
+
+**Ví dụ.** Ba quy tắc nghiệp vụ:
+
+1. **Giới hạn mua.** Mỗi hoá đơn chỉ được mua tối đa 4 sản phẩm, mỗi sản phẩm tối đa 4 cái. Lý do: các mặt hàng đang khan hiếm, cần tránh đầu cơ.
+2. **Công thức tính giá hoá đơn.** `(tổng của (mặt hàng × số lượng tương ứng) × thuế 10%) − giảm giá`.
+3. **Đặt hàng khi kho không đủ.** Có hai tình huống:
+   - Khách đặt hàng nhưng kho không đủ hàng (thông tin giữa kho và phần mềm bị lệch).
+   - Phần mềm có lỗi: đúng ra không được nhận đơn vì không đủ hàng nhưng vẫn xác nhận đã nhận.
+
+   Cả hai trường hợp đều phải đánh dấu lỗi, để bên chăm sóc khách hàng liên hệ riêng thông qua màn hình lỗi của họ.
+
+Lưu ý: ba quy tắc này chưa có trong mục "Quy tắc nghiệp vụ (đề bài)" ở trên (hiện chưa có thuế, chưa có giới hạn 4, chưa có đánh dấu lỗi và màn hình lỗi).

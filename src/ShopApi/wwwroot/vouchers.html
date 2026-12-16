@@ -15,8 +15,8 @@
   <div class="card">
     <div class="form-grid">
       <div>
-        <label>Mã voucher</label>
-        <input id="code">
+        <label>Mã voucher (tối thiểu 4 ký tự, chỉ A-Z và 0-9)</label>
+        <input id="code" placeholder="VD: GIAM10" minlength="4" pattern="[A-Z0-9]{4,}">
       </div>
       <div>
         <label>Loại</label>
@@ -26,20 +26,20 @@
         </select>
       </div>
       <div>
-        <label>Giá trị (% từ 1 đến 100, hoặc số tiền đ)</label>
+        <label>Giá trị (% từ 1 đến 100, hoặc số tiền từ 1.000 đến 10.000.000đ)</label>
         <input id="value" type="number" value="10">
       </div>
       <div>
-        <label>Đơn tối thiểu (đ)</label>
-        <input id="min" type="number" min="1" value="100000">
+        <label>Đơn tối thiểu (đ, không bắt buộc, từ 0 trở lên)</label>
+        <input id="min" type="number" min="0">
       </div>
       <div>
-        <label>Giảm tối đa (đ, chỉ cho loại %, bỏ trống = không giới hạn)</label>
-        <input id="max" type="number" min="1">
+        <label>Giảm tối đa (đ, không bắt buộc, tối đa 10.000.000, không vượt đơn tối thiểu nếu có nhập)</label>
+        <input id="max" type="number" min="1" max="10000000">
       </div>
       <div>
-        <label>Số lượt dùng</label>
-        <input id="qty" type="number" value="10">
+        <label>Số lượt dùng (từ 1 đến 1.000)</label>
+        <input id="qty" type="number" min="1" max="1000" value="10">
       </div>
       <div>
         <label>Hết hạn (bỏ trống = không hết hạn)</label>
@@ -71,7 +71,7 @@ async function create() {
       code: $('code').value,
       type: $('type').value,
       value: +$('value').value,
-      minOrder: +$('min').value,
+      minOrder: $('min').value ? +$('min').value : null,
       maxDiscount: $('max').value ? +$('max').value : null,
       quantity: +$('qty').value,
       expiresAt: $('exp').value ? new Date($('exp').value + 'T23:59:59Z').toISOString() : null

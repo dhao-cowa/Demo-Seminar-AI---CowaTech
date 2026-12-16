@@ -65,7 +65,7 @@ Ba tính năng:
 | Nhánh | Nội dung | Ý trong seminar |
 |---|---|---|
 | `main` | Bài toán gốc, **chưa có test**, module "nông" (mọi trường `public set`, luật nằm rải ở các service) | Code viết nhanh, chưa kiểm chứng |
-| `tdd` | Thêm test theo vòng red → green → refactor | TDD là quy tắc viết code, không phải unit test |
+| `test-driven-development` | Thêm test theo vòng red → green → refactor | TDD là quy tắc viết code, không phải unit test |
 | `bdd-tdd` | Thêm BDD (Gherkin) cho luồng nghiệp vụ qua API, TDD cho logic hệ thống | BDD thống nhất kết quả nghiệm thu trước khi làm |
 | `bdd-tdd-sdd` | Thêm spec, ngôn ngữ chung, `CLAUDE.md`, hook feedback loop | SDD + feedback loop cho agent |
 | `deep-module` | Refactor thành module sâu (`private set`, luật nằm trong chính đối tượng) | Code dễ kiểm thử, module sâu vs nông |
@@ -113,7 +113,7 @@ Logic tính giảm giá bị chép ở hai nơi (`VoucherService.Apply` và `Ord
 
 Mỗi vấn đề là một tình huống thường gặp khi phát triển phần mềm, kèm phương pháp xử lý và nhánh minh hoạ tương ứng.
 
-### Vấn đề 1: TDD (nhánh `tdd`)
+### Vấn đề 1: TDD (nhánh `test-driven-development`)
 
 **Vấn đề.** Hệ thống có nhiều trường hợp nghiệp vụ phát sinh dần theo thời gian, vượt quá khả năng ghi nhớ của người làm. Mỗi lần sửa lỗi, người sửa thường chỉ xử lý đúng trường hợp trước mắt mà không nhớ hết các luồng đã có. Hệ quả là một thay đổi mới có thể làm lỗi cũ xuất hiện lại.
 

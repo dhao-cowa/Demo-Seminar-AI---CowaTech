@@ -143,7 +143,7 @@ Lưu ý: bộ quy tắc này khác mục "Quy tắc nghiệp vụ (đề bài)" 
 
 **Giải pháp.** Dùng BDD để mô tả các tình huống và kết quả mong đợi bằng ngôn ngữ chung của dev và BA. Các mô tả này là thước đo thống nhất khi nghiệm thu, giúp tránh hiểu sai ý giữa hai bên.
 
-**Ví dụ.** Ba quy tắc nghiệp vụ:
+**Ví dụ.** Bốn quy tắc nghiệp vụ:
 
 1. **Giới hạn mua hàng.** Mỗi hoá đơn có tối đa 4 sản phẩm, mỗi sản phẩm mua tối đa 4 cái. Có hai lý do:
    - Hạn chế đầu cơ khi các mặt hàng đang khan hiếm (áp dụng cho số lượng mỗi sản phẩm).
@@ -159,5 +159,6 @@ Lưu ý: bộ quy tắc này khác mục "Quy tắc nghiệp vụ (đề bài)" 
    - Phần mềm lỗi: lẽ ra phải từ chối đơn vì không đủ hàng nhưng lại xác nhận đã nhận.
 
    Ở cả hai trường hợp, đơn cần được đánh dấu lỗi và hiện trên màn hình lỗi của bộ phận chăm sóc khách hàng, để bộ phận này liên hệ xử lý riêng với khách.
+4. **Khách hàng VIP.** Khách mua liên tục trong 1 tháng, với hơn 10 hoá đơn và tổng số tiền hơn 1 tỷ đồng, được đưa vào diện theo dõi khách VIP để chăm sóc đặc biệt và có chương trình khuyến mãi.
 
-Lưu ý: ba quy tắc này chưa có trong mục "Quy tắc nghiệp vụ (đề bài)" ở trên (hiện chưa có thuế, chưa có giới hạn 4 và chưa có đánh dấu lỗi hay màn hình lỗi).
+Lưu ý: bốn quy tắc này chưa có trong mục "Quy tắc nghiệp vụ (đề bài)" ở trên (hiện chưa có thuế, chưa có giới hạn 4, chưa có đánh dấu lỗi hay màn hình lỗi, và chưa quản lý khách hàng nên chưa nhận diện được khách VIP).

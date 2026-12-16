@@ -117,6 +117,29 @@ Repo có sẵn dữ liệu mặc định ở `src/ShopApi/App_Data/shop.json` (4
 git checkout -- src/ShopApi/App_Data/shop.json
 ```
 
+## Quy ước viết BDD (theo tài liệu Reqnroll)
+
+Các quy ước dưới đây lấy từ tài liệu chính thức của Reqnroll ([Gherkin Reference](https://docs.reqnroll.net/latest/gherkin/gherkin-reference.html), [Step Definitions](https://docs.reqnroll.net/latest/automation/step-definitions.html), [Cucumber Expressions](https://docs.reqnroll.net/latest/automation/cucumber-expressions.html), [Setup project](https://docs.reqnroll.net/latest/installation/setup-project.html)) và hướng dẫn [Better Gherkin](https://cucumber.io/docs/bdd/better-gherkin/) của Cucumber.
+
+**File `.feature`** (thư mục `tests/ShopApi.Behavior/Features/`)
+- Từ khoá tiếng Anh (`Feature`, `Background`, `Scenario`, `Scenario Outline`, `Examples`, `Given`, `When`, `Then`, `And`), nội dung viết bằng ngôn ngữ nghiệp vụ (tiếng Việt). Không dùng `# language:`.
+- Mỗi tình huống chỉ **một `When`** (Reqnroll khuyến nghị mạnh). Hành động chuẩn bị đặt ở `Given`: câu viết ở thì đã xảy ra ("khách đã đặt đơn").
+- `Given` là bối cảnh, `When` là hành động, `Then` là kết quả quan sát được; `And`/`But` chỉ nối tiếp để dễ đọc.
+- Mỗi tình huống ngắn, khoảng 3 đến 5 step; `Background` ngắn. Dữ liệu nhiều dòng thì dùng bảng thay vì lặp step.
+- Viết cái gì thay vì làm thế nào: không nhắc URL, JSON, mã HTTP trong câu. Chi tiết kỹ thuật nằm trong step definition.
+- Chỉ một `Feature` mỗi file. Comment `#` phải đứng đầu dòng. Phần mô tả đặt ngay dưới `Feature:` và không bắt đầu dòng bằng từ khoá.
+- Tên tình huống dạng "điều kiện → kết quả". Tên file tiếng Anh kebab-case.
+
+**Step definition** (thư mục `tests/ShopApi.Behavior/StepDefinitions/`)
+- Nội dung trong `[Given]`, `[When]`, `[Then]` là câu của step, không gồm từ khoá. Reqnroll **bỏ qua từ khoá** khi ghép step, nên hai hàm trùng câu sẽ bị coi là trùng dù khác từ khoá.
+- Một hành động dùng ở cả `Given` và `When` thì gắn nhiều attribute lên một hàm, với câu khác nhau.
+- Biểu thức bắt đầu bằng `^` hoặc kết thúc bằng `$` được hiểu là regular expression; ngược lại là Cucumber Expression.
+- Số tham số của hàm bằng số nhóm bắt `( )`, cộng một `DataTable` nếu step có bảng. Dùng `(?: )` cho nhóm không bắt.
+- Hàm step bất đồng bộ trả về `Task`. Trạng thái dùng chung trong một tình huống đặt trong lớp được tiêm qua constructor (`ShopDriver`), không dùng `ScenarioContext.Current` hay biến static.
+
+**File sinh ra `*.feature.cs`**
+- Là code do Reqnroll sinh, không sửa tay và không đưa vào git (tài liệu: "not recommended to include them to source-control").
+- Project đặt `ReqnrollUseIntermediateOutputPathForCodeBehind=true` (có từ Reqnroll 3.3) nên chúng nằm trong `obj/`, không nằm cạnh file `.feature`. `.gitignore` chặn thêm `*.feature.cs` phòng khi ai đó tắt thuộc tính này.
 ## Chạy test
 
 ```

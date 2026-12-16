@@ -35,10 +35,10 @@ Feature: Đơn đặt khi kho không đủ hàng — đánh dấu lỗi để ch
     And tồn kho của "Máy ảnh" là 0
 
   Scenario: Hàng đã được khách khác lấy → đơn đặt sau bị đánh dấu lỗi, đơn đặt trước vẫn bình thường
-    When khách "An" đặt đơn gồm:
+    Given khách "An" đã đặt đơn gồm:
       | Mặt hàng | Số lượng |
       | Máy ảnh  | 2        |
-    And khách "Bình" đặt đơn gồm:
+    When khách "Bình" đặt đơn gồm:
       | Mặt hàng | Số lượng |
       | Máy ảnh  | 2        |
     Then đơn ở trạng thái lỗi với lý do chứa "Kho không đủ hàng"
@@ -57,10 +57,9 @@ Feature: Đơn đặt khi kho không đủ hàng — đánh dấu lỗi để ch
 
   # Phần mềm tưởng còn hàng nên đã nhận đơn, nhưng kho báo thực tế thiếu hàng.
   Scenario: Kho báo số liệu thực tế lệch với phần mềm → đơn đã nhận bị đánh dấu lỗi
-    When khách "An" đặt đơn gồm:
+    Given khách "An" đã đặt đơn gồm:
       | Mặt hàng | Số lượng |
       | Máy ảnh  | 2        |
-    Then đơn được nhận
     When kho báo lệch số liệu cho đơn gần nhất với lý do "Kho thực tế thiếu hàng"
     Then đơn gần nhất ở trạng thái lỗi với lý do chứa "Kho thực tế thiếu hàng"
     And màn hình chăm sóc khách hàng có đơn lỗi của khách "An"

@@ -17,43 +17,49 @@ Feature: Khách hàng VIP — nhiều hoá đơn, số tiền lớn → theo dõ
       | Đồng hồ hiếm | 25.000.000 | 40  |
 
   Scenario: Hơn 10 hoá đơn và hơn 1 tỷ trong 30 ngày → là khách VIP
-    When khách "An" lần lượt đặt 11 đơn, cách nhau 1 ngày, mỗi đơn gồm:
+    Given khách "An" đã lần lượt đặt 11 đơn, cách nhau 1 ngày, mỗi đơn gồm:
       | Mặt hàng | Số lượng |
       | Đồng hồ  | 4        |
+    When bộ phận chăm sóc khách hàng xem danh sách khách VIP
     Then khách "An" nằm trong danh sách khách VIP
 
   Scenario: Đúng 10 hoá đơn → chưa là khách VIP dù tổng tiền vượt 1 tỷ
-    When khách "An" lần lượt đặt 10 đơn, cách nhau 1 ngày, mỗi đơn gồm:
+    Given khách "An" đã lần lượt đặt 10 đơn, cách nhau 1 ngày, mỗi đơn gồm:
       | Mặt hàng | Số lượng |
       | Đồng hồ  | 4        |
+    When bộ phận chăm sóc khách hàng xem danh sách khách VIP
     Then khách "An" không nằm trong danh sách khách VIP
 
   Scenario: Hơn 10 hoá đơn nhưng tổng tiền không vượt 1 tỷ → chưa là khách VIP
-    When khách "An" lần lượt đặt 11 đơn, cách nhau 1 ngày, mỗi đơn gồm:
+    Given khách "An" đã lần lượt đặt 11 đơn, cách nhau 1 ngày, mỗi đơn gồm:
       | Mặt hàng | Số lượng |
       | Ốp lưng  | 4        |
+    When bộ phận chăm sóc khách hàng xem danh sách khách VIP
     Then khách "An" không nằm trong danh sách khách VIP
 
   Scenario: Hoá đơn cũ hơn 30 ngày → không được tính
-    When khách "An" lần lượt đặt 11 đơn, cách nhau 1 ngày, mỗi đơn gồm:
+    Given khách "An" đã lần lượt đặt 11 đơn, cách nhau 1 ngày, mỗi đơn gồm:
       | Mặt hàng | Số lượng |
       | Đồng hồ  | 4        |
-    And thời gian trôi qua 22 ngày
+    And thời gian đã trôi qua 22 ngày
+    When bộ phận chăm sóc khách hàng xem danh sách khách VIP
     Then khách "An" không nằm trong danh sách khách VIP
 
   # Tồn "Đồng hồ hiếm" chỉ đủ cho 10 đơn đầu (40 cái); đơn thứ 11 bị đánh dấu lỗi nên chỉ còn 10 đơn được tính.
   Scenario: Đơn bị đánh dấu lỗi → không tính vào số hoá đơn
-    When khách "An" lần lượt đặt 11 đơn, cách nhau 1 ngày, mỗi đơn gồm:
+    Given khách "An" đã lần lượt đặt 11 đơn, cách nhau 1 ngày, mỗi đơn gồm:
       | Mặt hàng     | Số lượng |
       | Đồng hồ hiếm | 4        |
+    When bộ phận chăm sóc khách hàng xem danh sách khách VIP
     Then khách "An" không nằm trong danh sách khách VIP
 
   Scenario: Hoá đơn của hai khách khác nhau → không cộng dồn cho nhau
-    When khách "An" lần lượt đặt 6 đơn, cách nhau 1 ngày, mỗi đơn gồm:
+    Given khách "An" đã lần lượt đặt 6 đơn, cách nhau 1 ngày, mỗi đơn gồm:
       | Mặt hàng | Số lượng |
       | Đồng hồ  | 4        |
-    And khách "Bình" lần lượt đặt 6 đơn, cách nhau 1 ngày, mỗi đơn gồm:
+    And khách "Bình" đã lần lượt đặt 6 đơn, cách nhau 1 ngày, mỗi đơn gồm:
       | Mặt hàng | Số lượng |
       | Đồng hồ  | 4        |
+    When bộ phận chăm sóc khách hàng xem danh sách khách VIP
     Then khách "An" không nằm trong danh sách khách VIP
     And khách "Bình" không nằm trong danh sách khách VIP

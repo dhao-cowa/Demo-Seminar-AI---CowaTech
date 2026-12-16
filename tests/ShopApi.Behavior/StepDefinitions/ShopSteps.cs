@@ -2,11 +2,18 @@ using System.Text.Json;
 using Reqnroll;
 using ShopApi.Behavior.Support;
 
-namespace ShopApi.Behavior.Steps;
+namespace ShopApi.Behavior.StepDefinitions;
 
 /*
  * Các bước (step) dùng chung cho mọi file .feature. Câu chữ của bước là ngôn ngữ nghiệp vụ mà BA và dev cùng đọc.
- * Quy ước: số tiền viết dạng 1.000.000đ; nhóm tuỳ chọn trong regex (?: ...)? trả về null/rỗng khi không có.
+ *
+ * Quy ước theo tài liệu Reqnroll:
+ *   - Nội dung trong [Given]/[When]/[Then] là câu của step, không gồm từ khoá Given/When/Then/And.
+ *   - Reqnroll bỏ qua từ khoá khi ghép step, nên cùng một hành động dùng ở Given và When thì gắn nhiều attribute
+ *     lên một hàm, với câu khác nhau ("đặt đơn" cho When, "đã đặt đơn" cho Given), không viết hai hàm trùng câu.
+ *   - Biểu thức bắt đầu bằng ^ và kết thúc bằng $ nên được hiểu là regular expression.
+ *   - Số lượng tham số của hàm = số nhóm bắt ( ) trong regex, cộng một DataTable nếu step có bảng.
+ *   - Trạng thái dùng chung giữa các step của một tình huống nằm trong ShopDriver (context injection).
  */
 [Binding]
 public class ShopSteps(ShopDriver shop)
@@ -16,7 +23,7 @@ public class ShopSteps(ShopDriver shop)
     private static IEnumerable<(string Product, int Quantity)> Lines(DataTable table)
         => table.Rows.Select(r => (r["Mặt hàng"], int.Parse(r["Số lượng"])));
 
-    // ---------- Cho (dữ liệu nền) ----------
+    // ---------- Given (bối cảnh) ----------
 
     /* Khai báo mặt hàng của tình huống. Cột: Tên, Giá, Tồn. */
     [Given(@"^cửa hàng có các mặt hàng sau:$")]
@@ -41,16 +48,18 @@ public class ShopSteps(ShopDriver shop)
         }
     }
 
-    // ---------- Khi (hành động) ----------
+    // ---------- Given hoặc When: khách đặt đơn ----------
 
     /* Khách đặt đơn không dùng voucher. Cột: Mặt hàng, Số lượng. */
     [When(@"^khách ""([^""]*)"" đặt đơn gồm:$")]
-    public async Task WhenCustomerPlacesOrder(string customer, DataTable table)
+    [Given(@"^khách ""([^""]*)"" đã đặt đơn gồm:$")]
+    public async Task CustomerPlacesOrder(string customer, DataTable table)
         => await shop.PlaceOrder(customer, null, Lines(table));
 
     /* Khách đặt đơn có nhập mã voucher. */
     [When(@"^khách ""([^""]*)"" đặt đơn dùng voucher ""([^""]*)"" gồm:$")]
-    public async Task WhenCustomerPlacesOrderWithVoucher(string customer, string voucher, DataTable table)
+    [Given(@"^khách ""([^""]*)"" đã đặt đơn dùng voucher ""([^""]*)"" gồm:$")]
+    public async Task CustomerPlacesOrderWithVoucher(string customer, string voucher, DataTable table)
         => await shop.PlaceOrder(customer, voucher, Lines(table));
 
     [When(@"^khách ""([^""]*)"" đặt đơn trống$")]
@@ -59,7 +68,8 @@ public class ShopSteps(ShopDriver shop)
 
     /* Đặt liên tiếp nhiều đơn giống nhau, cách nhau một số ngày (không trôi thêm sau đơn cuối). */
     [When(@"^khách ""([^""]*)"" lần lượt đặt (\d+) đơn, cách nhau (\d+) ngày, mỗi đơn gồm:$")]
-    public async Task WhenCustomerPlacesManyOrders(string customer, int count, int gapDays, DataTable table)
+    [Given(@"^khách ""([^""]*)"" đã lần lượt đặt (\d+) đơn, cách nhau (\d+) ngày, mỗi đơn gồm:$")]
+    public async Task CustomerPlacesManyOrders(string customer, int count, int gapDays, DataTable table)
     {
         var lines = Lines(table).ToList();
         for (var i = 0; i < count; i++)
@@ -70,13 +80,17 @@ public class ShopSteps(ShopDriver shop)
         }
     }
 
+    /* Thời gian trôi qua (đồng hồ giả của tình huống). */
+    [When(@"^thời gian trôi qua (\d+) ngày$")]
+    [Given(@"^thời gian đã trôi qua (\d+) ngày$")]
+    public void TimePasses(int days) => shop.Clock.Advance(TimeSpan.FromDays(days));
+
+    // ---------- When (hành động) ----------
+
     /* Xem trước voucher trên giỏ hàng (chưa đặt đơn, chưa trừ lượt). */
     [When(@"^khách xem trước voucher ""([^""]*)"" cho đơn gồm:$")]
     public async Task WhenCustomerPreviewsVoucher(string code, DataTable table)
         => await shop.PreviewVoucher(code, Lines(table));
-
-    [When(@"^thời gian trôi qua (\d+) ngày$")]
-    public void WhenTimePasses(int days) => shop.Clock.Advance(TimeSpan.FromDays(days));
 
     /* Kho báo số liệu thực tế lệch với phần mềm cho đơn vừa đặt gần nhất. */
     [When(@"^kho báo lệch số liệu cho đơn gần nhất với lý do ""([^""]*)""$")]
@@ -86,7 +100,11 @@ public class ShopSteps(ShopDriver shop)
         await shop.ReportOrderError(shop.LastOrderId!.Value, reason);
     }
 
-    // ---------- Thì (kết quả mong đợi) ----------
+    /* Bộ phận chăm sóc khách hàng mở danh sách khách VIP; kết quả được các bước Then đọc lại. */
+    [When(@"^bộ phận chăm sóc khách hàng xem danh sách khách VIP$")]
+    public async Task WhenCareViewsVipCustomers() => await shop.GetJson("/api/care/vip-customers");
+
+    // ---------- Then (kết quả mong đợi) ----------
 
     [Then(@"^đơn được nhận$")]
     public void ThenOrderIsReceived()
@@ -103,7 +121,23 @@ public class ShopSteps(ShopDriver shop)
         Assert.Contains(message, error, StringComparison.OrdinalIgnoreCase);
     }
 
-    /* Đọc số tiền từ phản hồi gần nhất (đơn hàng hoặc kết quả xem trước voucher đều dùng chung tên trường). */
+    /* Kiểm đủ bốn khoản tiền của phản hồi gần nhất (đơn hàng hoặc kết quả xem trước voucher). Một dòng dữ liệu. */
+    [Then(@"^hoá đơn có các khoản tiền sau:$")]
+    public void ThenAmountsAre(DataTable table)
+    {
+        var expected = table.Rows.Single();
+        var json = shop.LastJson();
+
+        foreach (var (column, property) in new[]
+                 { ("Tiền hàng", "subtotal"), ("Thuế", "tax"), ("Giảm giá", "discount"), ("Tổng thanh toán", "total") })
+        {
+            Assert.True(json.TryGetProperty(property, out var actual), $"Phản hồi không có trường '{property}': {shop.LastBody}");
+            Assert.True(Money(expected[column]) == actual.GetDecimal(),
+                $"{column}: mong đợi {expected[column]} nhưng là {actual.GetDecimal():N0}");
+        }
+    }
+
+    /* Kiểm một khoản tiền riêng lẻ, dùng khi chỉ cần một khoản. */
     [Then(@"^(tiền hàng|thuế|giảm giá|tổng thanh toán) là ([\d.]+)đ$")]
     public void ThenAmountIs(string label, string amount)
     {
@@ -179,17 +213,12 @@ public class ShopSteps(ShopDriver shop)
         Assert.Empty(errors.EnumerateArray());
     }
 
+    /* Đọc kết quả của bước When "xem danh sách khách VIP". */
     [Then(@"^khách ""([^""]*)"" nằm trong danh sách khách VIP$")]
-    public async Task ThenCustomerIsVip(string customer)
-    {
-        var vip = await shop.GetJson("/api/care/vip-customers");
-        Assert.Contains(vip.EnumerateArray(), c => c.GetProperty("customerName").GetString() == customer);
-    }
+    public void ThenCustomerIsVip(string customer)
+        => Assert.Contains(shop.LastJson().EnumerateArray(), c => c.GetProperty("customerName").GetString() == customer);
 
     [Then(@"^khách ""([^""]*)"" không nằm trong danh sách khách VIP$")]
-    public async Task ThenCustomerIsNotVip(string customer)
-    {
-        var vip = await shop.GetJson("/api/care/vip-customers");
-        Assert.DoesNotContain(vip.EnumerateArray(), c => c.GetProperty("customerName").GetString() == customer);
-    }
+    public void ThenCustomerIsNotVip(string customer)
+        => Assert.DoesNotContain(shop.LastJson().EnumerateArray(), c => c.GetProperty("customerName").GetString() == customer);
 }

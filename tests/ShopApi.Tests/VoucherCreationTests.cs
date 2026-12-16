@@ -103,12 +103,28 @@ public class VoucherCreationTests : VoucherTestBase
     public void Het_han_bo_trong_duoc_chap_nhan()
         => AssertAccepted(Req(exp: null));
 
-    // ---- Đơn tối thiểu: hiện phải > 0 ----
+    // ---- Đơn tối thiểu: không bắt buộc, nếu nhập thì >= 0 ----
+    // YÊU CẦU ĐÃ ĐỔI: trước đây phải > 0 (0 bị từ chối), nay 0 hợp lệ.
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(-5)]
+    public void Don_toi_thieu_am_bi_tu_choi(int min)
+        => AssertRejected(Req(min: min));
+
     [Theory]
     [InlineData(0)]
-    [InlineData(-5)]
-    public void Don_toi_thieu_khong_duong_bi_tu_choi(int min)
-        => AssertRejected(Req(min: min));
+    [InlineData(1)]
+    [InlineData(100_000)]
+    public void Don_toi_thieu_tu_0_tro_len_duoc_chap_nhan(int min)
+        => AssertAccepted(Req(min: min));
+
+    [Fact]
+    public void Don_toi_thieu_bo_trong_duoc_chap_nhan_va_luu_la_0()
+    {
+        var created = Vouchers.Create(Req(min: null));
+
+        Assert.Equal(0, created.MinOrder);
+    }
 
     // ---- Giảm tối đa (nếu nhập) phải > 0, bỏ trống là không giới hạn ----
     [Theory]

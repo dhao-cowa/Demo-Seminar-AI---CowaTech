@@ -35,7 +35,7 @@ public class VoucherService
             Code = req.Code,
             Type = req.Type,
             Value = req.Value,
-            MinOrder = req.MinOrder,
+            MinOrder = req.MinOrder ?? 0,
             MaxDiscount = req.MaxDiscount,
             Quantity = req.Quantity,
             ExpiresAt = req.ExpiresAt

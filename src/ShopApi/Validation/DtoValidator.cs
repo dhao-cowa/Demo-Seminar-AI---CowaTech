@@ -8,8 +8,10 @@ public static class DtoValidator
 {
     public static IReadOnlyList<ValidationResult> Validate(object dto, TimeProvider clock)
     {
-        // STUB (bước RED): chưa kiểm tra gì.
-        return new List<ValidationResult>();
+        var context = new ValidationContext(dto, new ClockServiceProvider(clock), items: null);
+        var results = new List<ValidationResult>();
+        Validator.TryValidateObject(dto, context, results, validateAllProperties: true);
+        return results;
     }
 
     /// Ném ArgumentException với thông báo của lỗi đầu tiên (API đổi thành 400).
@@ -18,5 +20,11 @@ public static class DtoValidator
         var results = Validate(dto, clock);
         if (results.Count > 0)
             throw new ArgumentException(results[0].ErrorMessage);
+    }
+
+    /// Cho attribute lấy được TimeProvider qua ValidationContext.GetService.
+    private sealed class ClockServiceProvider(TimeProvider clock) : IServiceProvider
+    {
+        public object? GetService(Type serviceType) => serviceType == typeof(TimeProvider) ? clock : null;
     }
 }

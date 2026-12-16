@@ -15,6 +15,8 @@ public class VoucherService
     {
         if (string.IsNullOrWhiteSpace(req.Code))
             throw new ArgumentException("Thiếu mã voucher");
+        if (!System.Text.RegularExpressions.Regex.IsMatch(req.Code, "^[A-Z0-9]{4,}$"))
+            throw new ArgumentException("Mã voucher tối thiểu 4 ký tự, chỉ gồm chữ in hoa A-Z và số 0-9");
         if (req.Type == VoucherType.Percent && (req.Value < 1 || req.Value > 100))
             throw new ArgumentException("% giảm phải từ 1 đến 100");
         if (req.Type == VoucherType.Fixed && (req.Value < 1_000 || req.Value > 10_000_000))

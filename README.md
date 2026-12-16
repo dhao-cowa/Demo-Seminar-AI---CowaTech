@@ -127,7 +127,7 @@ Mỗi vấn đề là một tình huống phát sinh khi phát triển phần m�
 | Giá trị, loại giảm theo % | Từ 1 đến 100 |
 | Giá trị, loại giảm theo số tiền | Từ 1.000 đến 10.000.000 |
 | Số lượt dùng | Tối đa 1.000 |
-| Giảm tối đa | Tối đa 10.000.000; không bắt buộc |
+| Giảm tối đa | Tối đa 10.000.000; không bắt buộc; phải nhỏ hơn hoặc bằng đơn tối thiểu |
 | Đơn tối thiểu | Lớn hơn hoặc bằng 0; không bắt buộc |
 | Hết hạn | Được bỏ trống; nếu nhập thì phải lớn hơn ngày hiện tại |
 

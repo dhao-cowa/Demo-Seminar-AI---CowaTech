@@ -139,6 +139,8 @@ td input[type=number] { width: 80px; text-align: right; padding: 6px 8px; }
   font-weight: 700;
 }
 .low { color: var(--err); font-weight: 700; }
+.tag.error { background: var(--err-bg); color: var(--err); }
+.hint { margin: -8px 0 14px; color: var(--muted); font-size: 13px; }
 
 /* ---- Tổng tiền ---- */
 .summary { background: #f8fafc; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }

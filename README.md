@@ -15,36 +15,50 @@ Ba tính năng:
 
 ## Quy tắc nghiệp vụ (đề bài)
 
-Đây là hành vi **đúng theo đề bài**. Nhánh `main` cố ý chưa làm đúng hết (xem mục "Điểm yếu cố ý" bên dưới).
+Đây là hành vi theo đề bài, đã được cài đặt ở nhánh `behavior-driven-development`. Nhánh `main` cố ý chưa làm đúng hết (xem mục "Điểm yếu cố ý" bên dưới). Đặc tả chi tiết từng tình huống nằm trong `tests/ShopApi.Behavior/Features/`.
 
 **Mặt hàng**
 - Có tên (không rỗng), giá và số lượng tồn.
-- Mua hàng thì trừ tồn đúng số lượng đã mua.
 
-**Voucher** (khi tạo)
-- Mã không rỗng và không trùng với voucher khác.
-- Loại **giảm theo %**: giá trị từ 1 đến 100. Loại **giảm số tiền**: giá trị là số tiền giảm.
-- Đơn tối thiểu phải lớn hơn 0.
-- Giảm tối đa (chỉ cho loại %) là tuỳ chọn; nếu nhập thì phải lớn hơn 0; bỏ trống nghĩa là không giới hạn.
-- Số lượt dùng, và ngày hết hạn (tuỳ chọn, bỏ trống là không hết hạn).
+**Voucher (khi tạo)**
+- Mã tối thiểu 4 ký tự, chỉ gồm A-Z và 0-9.
+- Loại **giảm theo %**: giá trị từ 1 đến 100. Loại **giảm số tiền**: giá trị từ 1.000 đến 10.000.000.
+- Số lượt dùng từ 1 đến 1.000.
+- Đơn tối thiểu không bắt buộc, nếu nhập thì ≥ 0.
+- Giảm tối đa không bắt buộc; nếu nhập thì > 0, không quá 10.000.000, và không vượt đơn tối thiểu (khi đơn tối thiểu cũng được nhập).
+- Hết hạn không bắt buộc; nếu nhập thì phải sau thời điểm hiện tại.
 
-**Voucher hợp lệ để áp dụng khi cùng lúc thoả**
+**Voucher dùng được cho một đơn khi cùng lúc thoả**
 1. Mã tồn tại.
-2. Chưa hết hạn.
+2. Chưa hết hạn (thời điểm hết hạn đúng bằng hiện tại là đã hết hạn).
 3. Còn lượt dùng (đã dùng < số lượt).
-4. Tạm tính của đơn ≥ đơn tối thiểu.
+4. Tiền hàng (chưa thuế) ≥ đơn tối thiểu.
 
-**Cách tính tiền**
-- Tạm tính = tổng (đơn giá × số lượng) của các mặt hàng.
-- Giảm theo %: tạm tính × % ; nếu có giảm tối đa thì không vượt quá mức đó.
-- Giảm số tiền: đúng số tiền của voucher.
-- Tiền giảm không vượt quá tạm tính (tổng đơn không âm).
-- Tổng = tạm tính − tiền giảm.
+**Giới hạn mua hàng** (mỗi hoá đơn)
+- Có ít nhất một sản phẩm và tối đa 4 sản phẩm khác nhau (hoá đơn chỉ in được 4 dòng).
+- Mỗi sản phẩm mua từ 1 đến 4 cái (các mặt hàng khan hiếm, chống đầu cơ). Cùng một sản phẩm không được tách thành nhiều dòng.
+
+**Cách tính tiền**: tổng thanh toán = tiền hàng + thuế − giảm giá.
+- Tiền hàng = tổng của (đơn giá × số lượng), tức tổng tiền chưa giảm giá.
+- Thuế = 10% tiền hàng, làm tròn đến đồng (0,5 làm tròn lên).
+- Giảm theo %: tính trên số tiền đã áp thuế (tiền hàng + thuế), làm tròn đến đồng, không vượt giảm tối đa nếu có.
+- Giảm theo số tiền: đúng số tiền của voucher.
+- Giảm giá không vượt quá số tiền đã áp thuế, nên tổng thanh toán không âm.
 
 **Mua hàng**
-- Đơn phải có ít nhất một mặt hàng; số lượng mua > 0 và không vượt tồn.
-- Mỗi đơn dùng tối đa một voucher. Nếu nhập mã không hợp lệ thì báo lỗi, không tạo đơn.
-- Mua thành công thì trừ một lượt dùng của voucher.
+- Tên khách bắt buộc; sản phẩm phải tồn tại; mỗi đơn dùng tối đa một voucher.
+- Dữ liệu sai hoặc voucher không dùng được thì báo lỗi (400), không tạo đơn.
+- Đủ hàng: trừ tồn kho và trừ một lượt dùng của voucher.
+- **Kho không đủ hàng**: đơn vẫn được ghi nhận nhưng đánh dấu lỗi (`status = Error`, kèm lý do), không trừ tồn, không dùng lượt voucher, và hiện trên màn hình **Chăm sóc khách hàng** để bộ phận này liên hệ riêng với khách.
+- Kho báo số liệu thực tế lệch với phần mềm: đánh dấu lỗi một đơn đã nhận qua `POST /api/orders/{id}/report-error`.
+
+**Khách VIP** (màn hình Chăm sóc khách hàng): trong 30 ngày gần nhất có hơn 10 hoá đơn và tổng tiền hơn 1 tỷ đồng.
+
+**Quy ước tôi đã chọn, cần BA xác nhận** (mỗi quy ước đều có tình huống hoặc test ghi lại, đổi quy ước thì sửa đúng chỗ đó):
+- Đơn tối thiểu của voucher so với tiền hàng chưa thuế (chưa phải số tiền đã gồm thuế).
+- Kho không đủ hàng thì ghi nhận đơn ở trạng thái lỗi, không từ chối đơn. Đơn đã đánh dấu lỗi không hoàn lại tồn kho.
+- VIP: phải thoả cả hai điều kiện ("và"); "1 tháng" là 30 ngày gần nhất tính lùi từ lúc xem; số tiền là tổng thanh toán của đơn; đơn lỗi không tính; khách nhận diện theo tên (không phân biệt hoa thường); danh sách tính lại mỗi lần xem, không lưu và không có việc gỡ VIP.
+- "4 sản phẩm" là 4 mặt hàng khác nhau trong một hoá đơn.
 
 ## API
 
@@ -54,19 +68,21 @@ Ba tính năng:
 | POST | `/api/products` | Thêm mặt hàng `{ name, price, stock }` |
 | GET | `/api/vouchers` | Danh sách voucher |
 | POST | `/api/vouchers` | Thêm voucher `{ code, type, value, minOrder, maxDiscount, quantity, expiresAt }` |
-| POST | `/api/vouchers/apply` | Áp dụng thử voucher lên giỏ `{ code, items:[{productId, quantity}] }`, không trừ lượt |
+| POST | `/api/vouchers/apply` | Xem trước voucher trên giỏ `{ code, items:[{productId, quantity}] }`, trả `{ valid, message, subtotal, tax, discount, total }`, không trừ lượt |
 | GET | `/api/orders` | Danh sách đơn đã mua |
-| POST | `/api/orders` | Mua hàng `{ customerName, items:[{productId, quantity}], voucherCode }` |
+| POST | `/api/orders` | Mua hàng `{ customerName, items:[{productId, quantity}], voucherCode }`; kho không đủ hàng vẫn trả 201 nhưng `status = Error` |
+| POST | `/api/orders/{id}/report-error` | Đánh dấu lỗi một đơn đã nhận `{ reason }` |
+| GET | `/api/care/error-orders` | Các đơn bị đánh dấu lỗi (màn hình chăm sóc khách hàng) |
+| GET | `/api/care/vip-customers` | Khách VIP |
 
 `type` của voucher là `Percent` hoặc `Fixed`. Lỗi dữ liệu trả về 400 kèm `{ "error": "..." }`.
-
 ## Các nhánh (đi theo thứ tự, mỗi nhánh tách từ nhánh trước)
 
 | Nhánh | Nội dung | Ý trong seminar |
 |---|---|---|
 | `main` | Bài toán gốc, **chưa có test**, module "nông" (mọi trường `public set`, luật nằm rải ở các service) | Code viết nhanh, chưa kiểm chứng |
 | `test-driven-development` | Thêm test theo vòng red → green → refactor | TDD là quy tắc viết code, không phải unit test |
-| `bdd-tdd` | Thêm BDD (Gherkin) cho luồng nghiệp vụ qua API, TDD cho logic hệ thống | BDD thống nhất kết quả nghiệm thu trước khi làm |
+| `behavior-driven-development` | Thêm BDD (Gherkin, Reqnroll) cho luồng nghiệp vụ qua API, TDD cho logic hệ thống | BDD thống nhất kết quả nghiệm thu trước khi làm |
 | `bdd-tdd-sdd` | Thêm spec, ngôn ngữ chung, `CLAUDE.md`, hook feedback loop | SDD + feedback loop cho agent |
 | `deep-module` | Refactor thành module sâu (`private set`, luật nằm trong chính đối tượng) | Code dễ kiểm thử, module sâu vs nông |
 
@@ -101,6 +117,15 @@ Repo có sẵn dữ liệu mặc định ở `src/ShopApi/App_Data/shop.json` (4
 git checkout -- src/ShopApi/App_Data/shop.json
 ```
 
+## Chạy test
+
+```
+dotnet test
+```
+
+Chạy cả hai bộ: `tests/ShopApi.Tests` (TDD, logic hệ thống) và `tests/ShopApi.Behavior` (BDD, tình huống Gherkin qua API). Chạy riêng một bộ: `dotnet test tests/ShopApi.Behavior`. Lọc theo tên: `dotnet test --filter "FullyQualifiedName~VipRules"`.
+
+Test không cần chạy app và không đụng vào `App_Data/shop.json`: mỗi test dùng file dữ liệu tạm riêng. Nếu app đang chạy bằng `dotnet run` và khoá file build thì thêm `-o <thư mục khác>`, ví dụ `dotnet test tests/ShopApi.Tests -o D:\temp\testout`.
 ## Điểm yếu cố ý của nhánh `main`
 
 Logic tính giảm giá bị chép ở hai nơi (`VoucherService.Apply` và `OrderService.Create`) và hai nơi kiểm tra không giống nhau.
@@ -137,9 +162,9 @@ Mỗi vấn đề là một tình huống thường gặp khi phát triển ph�
 | Đơn tối thiểu | Không bắt buộc. Nếu nhập thì phải lớn hơn hoặc bằng 0 |
 | Hết hạn | Không bắt buộc. Nếu nhập thì phải sau thời điểm hiện tại |
 
-Lưu ý: bộ quy tắc này khác mục "Quy tắc nghiệp vụ (đề bài)" ở trên (ví dụ trước đây đơn tối thiểu phải lớn hơn 0). Đây là kiểu thay đổi yêu cầu mà bộ test cần bảo vệ.
+Lưu ý: bộ quy tắc này đã thay đổi yêu cầu cũ (ví dụ trước đây đơn tối thiểu phải lớn hơn 0). Đây là kiểu thay đổi mà bộ test cần bảo vệ. Mục "Quy tắc nghiệp vụ (đề bài)" ở trên đã được cập nhật theo bộ quy tắc mới.
 
-### Vấn đề 2: BDD (nhánh `bdd-tdd`)
+### Vấn đề 2: BDD (nhánh `behavior-driven-development`)
 
 **Vấn đề.** Nhiều quy tắc nghiệp vụ xuất phát từ nhu cầu kinh doanh hoặc từ những đánh đổi đã được chấp nhận, nên chỉ đọc code thì không thấy hết lý do đằng sau. Điều này dẫn đến:
 
@@ -167,7 +192,16 @@ Lưu ý: bộ quy tắc này khác mục "Quy tắc nghiệp vụ (đề bài)" 
    Ở cả hai trường hợp, đơn cần được đánh dấu lỗi và hiện trên màn hình lỗi của bộ phận chăm sóc khách hàng, để bộ phận này liên hệ xử lý riêng với khách.
 4. **Khách hàng VIP.** Khách mua liên tục trong 1 tháng, với hơn 10 hoá đơn và tổng số tiền hơn 1 tỷ đồng, được đưa vào diện theo dõi khách VIP để chăm sóc đặc biệt và có chương trình khuyến mãi.
 
-Lưu ý: bốn quy tắc này chưa có trong mục "Quy tắc nghiệp vụ (đề bài)" ở trên (hiện chưa có thuế, chưa có giới hạn 4, chưa có đánh dấu lỗi hay màn hình lỗi, và chưa quản lý khách hàng nên chưa nhận diện được khách VIP).
+**Cách xử lý ở nhánh này.** Mỗi quy tắc được viết thành đặc tả Gherkin bằng tiếng Việt (33 tình huống), chạy qua API thật với dữ liệu tạm và đồng hồ giả:
+
+| Quy tắc | File đặc tả |
+|---|---|
+| Giới hạn mua hàng | `tests/ShopApi.Behavior/Features/GioiHanMuaHang.feature` |
+| Công thức tính giá hoá đơn | `tests/ShopApi.Behavior/Features/TinhGiaHoaDon.feature` |
+| Đơn khi kho không đủ hàng | `tests/ShopApi.Behavior/Features/KhoKhongDuHang.feature` |
+| Khách VIP | `tests/ShopApi.Behavior/Features/KhachHangVip.feature` |
+
+Phần logic hệ thống (tính giá, kiểm tra voucher, giới hạn giỏ hàng, luật VIP) được kiểm bằng TDD ở `tests/ShopApi.Tests`. Các quy ước tôi tự chọn khi đề còn mơ hồ nằm trong mục "Quy tắc nghiệp vụ (đề bài)" ở trên, để BA xác nhận.
 
 ### Vấn đề 3: SDD (nhánh `bdd-tdd-sdd`)
 

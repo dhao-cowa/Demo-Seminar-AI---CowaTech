@@ -22,7 +22,7 @@ function setMsg(id, text, ok) {
 }
 
 function renderNav(active) {
-  const pages = [['/', 'Mua hàng'], ['/products.html', 'Thêm hàng'], ['/vouchers.html', 'Thêm voucher']];
+  const pages = [['/', 'Mua hàng'], ['/products.html', 'Thêm hàng'], ['/vouchers.html', 'Thêm voucher'], ['/care.html', 'Chăm sóc khách hàng']];
   document.getElementById('nav').innerHTML = pages
     .map(([href, text]) => `<a href="${href}" class="${href === active ? 'active' : ''}">${text}</a>`).join('');
 }

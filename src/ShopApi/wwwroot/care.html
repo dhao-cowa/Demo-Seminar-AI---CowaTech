@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Chăm sóc khách hàng</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/site.css">
+</head>
+<body>
+<nav id="nav"></nav>
+
+<main class="page">
+  <h1>Chăm sóc khách hàng</h1>
+
+  <h2>Đơn lỗi cần liên hệ khách</h2>
+  <p class="hint">Gồm các đơn kho không đủ hàng và các đơn kho báo lệch số liệu. Bộ phận chăm sóc khách hàng liên hệ riêng với khách.</p>
+  <div class="card table-wrap">
+    <table>
+      <thead><tr><th>Thời gian</th><th>Khách</th><th>Mặt hàng</th><th class="num">Tổng</th><th>Lý do</th></tr></thead>
+      <tbody id="errors"></tbody>
+    </table>
+  </div>
+
+  <h2>Khách VIP cần chăm sóc đặc biệt</h2>
+  <p class="hint">Khách có hơn 10 hoá đơn và tổng tiền hơn 1 tỷ đồng trong 30 ngày gần nhất.</p>
+  <div class="card table-wrap">
+    <table>
+      <thead><tr><th>Khách</th><th class="num">Số hoá đơn</th><th class="num">Tổng tiền</th></tr></thead>
+      <tbody id="vip"></tbody>
+    </table>
+  </div>
+</main>
+
+<script src="/common.js"></script>
+<script>
+renderNav('/care.html');
+
+async function load() {
+  const errors = await call('/api/care/error-orders');
+  $('errors').innerHTML = errors.length
+    ? errors.map(o => `<tr><td>${new Date(o.createdAt).toLocaleString('vi-VN')}</td><td>${o.customerName}</td>
+        <td>${o.items.map(i => i.name + ' x' + i.quantity).join(', ')}</td>
+        <td class="num">${fmt(o.total)}</td><td>${o.errorReason || ''}</td></tr>`).join('')
+    : '<tr><td colspan="5" class="empty">Không có đơn lỗi nào.</td></tr>';
+
+  const vip = await call('/api/care/vip-customers');
+  $('vip').innerHTML = vip.length
+    ? vip.map(c => `<tr><td><span class="tag">${c.customerName}</span></td>
+        <td class="num">${c.orderCount}</td><td class="num">${fmt(c.totalAmount)}</td></tr>`).join('')
+    : '<tr><td colspan="3" class="empty">Chưa có khách VIP.</td></tr>';
+}
+
+load();
+</script>
+</body>
+</html>

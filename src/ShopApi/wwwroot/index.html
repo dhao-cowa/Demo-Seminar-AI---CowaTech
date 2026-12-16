@@ -11,6 +11,7 @@
 
 <main class="page">
   <h1>Mua hàng</h1>
+  <p class="hint">Mỗi hoá đơn mua tối đa 4 sản phẩm, mỗi sản phẩm tối đa 4 cái. Thuế 10% tính trên tiền hàng.</p>
 
   <div class="card table-wrap">
     <table>
@@ -35,9 +36,10 @@
 
       <div>
         <div class="summary">
-          <div><span>Tạm tính</span><span id="subtotal">0đ</span></div>
+          <div><span>Tiền hàng</span><span id="subtotal">0đ</span></div>
+          <div><span>Thuế (10%)</span><span id="tax">0đ</span></div>
           <div><span>Giảm giá</span><span id="discount">0đ</span></div>
-          <div class="total"><span>Tổng</span><span id="total">0đ</span></div>
+          <div class="total"><span>Tổng thanh toán</span><span id="total">0đ</span></div>
         </div>
         <div class="actions">
           <button class="primary" type="button" onclick="buy()">Mua hàng</button>
@@ -50,7 +52,7 @@
   <h2>Đơn đã mua</h2>
   <div class="card table-wrap">
     <table>
-      <thead><tr><th>Khách</th><th>Mặt hàng</th><th>Voucher</th><th class="num">Tạm tính</th><th class="num">Giảm</th><th class="num">Tổng</th></tr></thead>
+      <thead><tr><th>Khách</th><th>Mặt hàng</th><th>Voucher</th><th class="num">Tiền hàng</th><th class="num">Thuế</th><th class="num">Giảm</th><th class="num">Tổng</th><th>Trạng thái</th></tr></thead>
       <tbody id="orders"></tbody>
     </table>
   </div>
@@ -59,6 +61,7 @@
 <script src="/common.js"></script>
 <script>
 renderNav('/');
+const MAX_QTY_PER_PRODUCT = 4;
 let products = [];
 
 function cart() {
@@ -67,15 +70,18 @@ function cart() {
     .filter(l => l.quantity > 0);
 }
 
-function showTotals(s, d, t) {
-  $('subtotal').textContent = fmt(s);
-  $('discount').textContent = fmt(d);
-  $('total').textContent = fmt(t);
+function showTotals(subtotal, tax, discount, total) {
+  $('subtotal').textContent = fmt(subtotal);
+  $('tax').textContent = fmt(tax);
+  $('discount').textContent = fmt(discount);
+  $('total').textContent = fmt(total);
 }
 
+// Ước tính khi chưa áp voucher: thuế 10% làm tròn đến đồng (khớp công thức ở backend).
 function recalc() {
-  const s = cart().reduce((sum, l) => sum + products.find(p => p.id === l.productId).price * l.quantity, 0);
-  showTotals(s, 0, s);
+  const subtotal = cart().reduce((sum, l) => sum + products.find(p => p.id === l.productId).price * l.quantity, 0);
+  const tax = Math.round(subtotal * 0.1);
+  showTotals(subtotal, tax, 0, subtotal + tax);
   $('applyMsg').textContent = '';
 }
 
@@ -83,16 +89,19 @@ async function applyVoucher() {
   try {
     const r = await call('/api/vouchers/apply', 'POST', { code: $('code').value, items: cart() });
     setMsg('applyMsg', r.message, r.valid);
-    showTotals(r.subtotal, r.discount, r.total);
+    showTotals(r.subtotal, r.tax, r.discount, r.total);
   } catch (e) { setMsg('applyMsg', e.message, false); }
 }
 
 async function buy() {
   try {
-    await call('/api/orders', 'POST', {
+    const order = await call('/api/orders', 'POST', {
       customerName: $('customer').value, items: cart(), voucherCode: $('code').value || null
     });
-    setMsg('buyMsg', 'Đã mua', true);
+    if (order.status === 'Error')
+      setMsg('buyMsg', 'Đơn đã ghi nhận nhưng kho không đủ hàng, bộ phận chăm sóc khách hàng sẽ liên hệ với bạn', false);
+    else
+      setMsg('buyMsg', 'Đã mua', true);
     await loadProducts();
     recalc();
     loadOrders();
@@ -105,8 +114,10 @@ async function loadOrders() {
     ? list.map(o => `<tr><td>${o.customerName}</td>
         <td>${o.items.map(i => i.name + ' x' + i.quantity).join(', ')}</td>
         <td>${o.voucherCode ? `<span class="tag">${o.voucherCode}</span>` : ''}</td>
-        <td class="num">${fmt(o.subtotal)}</td><td class="num">${fmt(o.discount)}</td><td class="num"><b>${fmt(o.total)}</b></td></tr>`).join('')
-    : '<tr><td colspan="6" class="empty">Chưa có đơn nào.</td></tr>';
+        <td class="num">${fmt(o.subtotal)}</td><td class="num">${fmt(o.tax)}</td><td class="num">${fmt(o.discount)}</td>
+        <td class="num"><b>${fmt(o.total)}</b></td>
+        <td>${o.status === 'Error' ? '<span class="tag error">Lỗi</span>' : 'Đã nhận'}</td></tr>`).join('')
+    : '<tr><td colspan="8" class="empty">Chưa có đơn nào.</td></tr>';
 }
 
 async function loadProducts() {
@@ -114,7 +125,7 @@ async function loadProducts() {
   $('products').innerHTML = products.length
     ? products.map(p => `<tr><td>${p.name}</td><td class="num">${fmt(p.price)}</td>
         <td class="num ${p.stock <= 0 ? 'low' : ''}">${p.stock}</td>
-        <td class="num"><input type="number" min="0" max="${p.stock}" value="0" data-pid="${p.id}" oninput="recalc()"></td></tr>`).join('')
+        <td class="num"><input type="number" min="0" max="${MAX_QTY_PER_PRODUCT}" value="0" data-pid="${p.id}" oninput="recalc()"></td></tr>`).join('')
     : '<tr><td colspan="4" class="empty">Chưa có mặt hàng. Hãy thêm ở trang "Thêm hàng".</td></tr>';
 }
 

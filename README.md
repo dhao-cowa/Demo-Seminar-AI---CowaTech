@@ -38,7 +38,8 @@ Logic tính giảm giá bị chép ở hai nơi (`VoucherService.Apply` và `Ord
 
 - Mua hàng không kiểm tra hết hạn của voucher, trong khi áp dụng thử thì có.
 - Voucher giảm số tiền có thể lớn hơn tiền hàng, làm tổng đơn âm.
-- Mã voucher phân biệt hoa/thường; tạo trùng mã được; giá trị % > 100 được.
+- Mã voucher phân biệt hoa/thường; tạo trùng mã được.
+- Có kiểm tra khi tạo voucher: % giảm từ 1 đến 100, đơn tối thiểu > 0, giảm tối đa (nếu nhập) > 0. Chưa kiểm tra: số tiền giảm của loại cố định, số lượt dùng, ngày hết hạn trong quá khứ.
 - Mua hàng với mã sai thì lặng lẽ bỏ qua, không báo lỗi.
 - Đơn không có sản phẩm, số lượng ≤ 0, sản phẩm không tồn tại vẫn được chấp nhận.
 - Thêm hàng với giá âm, số lượng âm hoặc tên trùng vẫn được chấp nhận.

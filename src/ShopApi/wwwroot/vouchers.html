@@ -18,12 +18,12 @@
   <option value="Percent">Giảm theo %</option>
   <option value="Fixed">Giảm số tiền</option>
 </select>
-<label>Giá trị (% hoặc đ)</label>
+<label>Giá trị (% từ 1 đến 100, hoặc số tiền đ)</label>
 <input id="value" type="number" value="10">
 <label>Đơn tối thiểu (đ)</label>
-<input id="min" type="number" value="0">
+<input id="min" type="number" min="1" value="100000">
 <label>Giảm tối đa (đ, chỉ áp dụng cho loại %, bỏ trống = không giới hạn)</label>
-<input id="max" type="number">
+<input id="max" type="number" min="1">
 <label>Số lượt dùng</label>
 <input id="qty" type="number" value="10">
 <label>Hết hạn (bỏ trống = không hết hạn)</label>

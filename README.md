@@ -4,7 +4,7 @@ Project minh hoạ cho seminar "Phát triển phần mềm với AI agent: giớ
 
 ## Bài toán
 
-Một shop nhỏ (trang HTML + .NET 9 API), dữ liệu lưu trong **một file JSON** ở backend (`src/ShopApi/App_Data/shop.json`).
+Một shop nhỏ (trang HTML + ASP.NET Core 9 Web API dùng Controller), dữ liệu lưu trong **một file JSON** ở backend (`src/ShopApi/App_Data/shop.json`).
 
 Ba tính năng:
 

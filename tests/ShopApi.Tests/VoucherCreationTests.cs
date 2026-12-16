@@ -2,16 +2,19 @@ using ShopApi.Models;
 
 namespace ShopApi.Tests;
 
-// Quy ước viết test: Arrange - Act - Assert.
-//   Arrange: dựng dữ liệu đầu vào (Req(...) chỉ đổi đúng trường test quan tâm, còn lại là giá trị hợp lệ).
-//   Act:     gọi đúng một hành động cần kiểm; lỗi được bắt lại bằng Record.Exception để không lẫn với Assert.
-//   Assert:  kiểm kết quả. Bị từ chối thì phải ném ArgumentException và không được lưu.
-// Giá trị của từng ca truyền bằng [InlineData], thêm ca mới chỉ cần thêm một dòng.
+/*
+ * Quy ước viết test: Arrange - Act - Assert.
+ *   Arrange: dựng dữ liệu đầu vào (Req(...) chỉ đổi đúng trường test quan tâm, còn lại là giá trị hợp lệ).
+ *   Act:     gọi đúng một hành động cần kiểm; lỗi được bắt lại bằng Record.Exception để không lẫn với Assert.
+ *   Assert:  kiểm kết quả. Bị từ chối thì phải ném ArgumentException và không được lưu.
+ * Giá trị của từng ca truyền bằng [InlineData], thêm ca mới chỉ cần thêm một dòng.
+ * Tên test theo dạng: Create_<điều kiện>_<kết quả mong đợi>.
+ */
 public class VoucherCreationTests : VoucherTestBase
 {
-    // ---- Voucher hợp lệ ----
+    /* Voucher đủ các trường hợp lệ thì được tạo và lưu lại. */
     [Fact]
-    public void Voucher_hop_le_duoc_tao()
+    public void Create_ValidVoucher_IsSaved()
     {
         // Arrange
         var request = Req();
@@ -24,9 +27,11 @@ public class VoucherCreationTests : VoucherTestBase
         Assert.Single(Vouchers.List());
     }
 
-    // ---- Mã voucher: tối thiểu 4 ký tự, chỉ gồm A-Z và 0-9 ----
+    // ---------- Mã voucher: tối thiểu 4 ký tự, chỉ gồm A-Z và 0-9 ----------
+
+    /* Mã rỗng bị từ chối. */
     [Fact]
-    public void Ma_rong_bi_tu_choi()
+    public void Create_EmptyCode_IsRejected()
     {
         // Arrange
         var request = Req(code: "");
@@ -39,6 +44,7 @@ public class VoucherCreationTests : VoucherTestBase
         Assert.Empty(Vouchers.List());
     }
 
+    /* Mã quá ngắn, có chữ thường, ký tự đặc biệt, khoảng trắng hoặc chữ có dấu đều bị từ chối. */
     [Theory]
     [InlineData("")]
     [InlineData("ABC")]
@@ -48,7 +54,7 @@ public class VoucherCreationTests : VoucherTestBase
     [InlineData("GIAM-10")]
     [InlineData("GIAM 10")]
     [InlineData("GIẢM10")]
-    public void Ma_khong_hop_le_bi_tu_choi(string code)
+    public void Create_InvalidCode_IsRejected(string code)
     {
         // Arrange
         var request = Req(code: code);
@@ -61,12 +67,13 @@ public class VoucherCreationTests : VoucherTestBase
         Assert.Empty(Vouchers.List());
     }
 
+    /* Mã từ 4 ký tự trở lên, gồm chữ in hoa và số, được chấp nhận. */
     [Theory]
     [InlineData("ABCD")]
     [InlineData("1234")]
     [InlineData("GIAM10")]
     [InlineData("SALE2026")]
-    public void Ma_hop_le_duoc_chap_nhan(string code)
+    public void Create_ValidCode_IsAccepted(string code)
     {
         // Arrange
         var request = Req(code: code);
@@ -79,12 +86,14 @@ public class VoucherCreationTests : VoucherTestBase
         Assert.Single(Vouchers.List());
     }
 
-    // ---- Giảm theo %: giá trị từ 1 đến 100 ----
+    // ---------- Giảm theo %: giá trị từ 1 đến 100 ----------
+
+    /* Giảm theo % ngoài khoảng 1 đến 100 bị từ chối. */
     [Theory]
     [InlineData(0)]
     [InlineData(101)]
     [InlineData(-5)]
-    public void Giam_theo_phan_tram_ngoai_1_den_100_bi_tu_choi(int value)
+    public void Create_PercentValueOutOfRange_IsRejected(int value)
     {
         // Arrange
         var request = Req(type: VoucherType.Percent, value: value);
@@ -97,11 +106,12 @@ public class VoucherCreationTests : VoucherTestBase
         Assert.Empty(Vouchers.List());
     }
 
+    /* Giảm theo % trong khoảng 1 đến 100 được chấp nhận, gồm cả hai đầu mút. */
     [Theory]
     [InlineData(1)]
     [InlineData(50)]
     [InlineData(100)]
-    public void Giam_theo_phan_tram_trong_1_den_100_duoc_chap_nhan(int value)
+    public void Create_PercentValueInRange_IsAccepted(int value)
     {
         // Arrange
         var request = Req(type: VoucherType.Percent, value: value);
@@ -114,13 +124,15 @@ public class VoucherCreationTests : VoucherTestBase
         Assert.Single(Vouchers.List());
     }
 
-    // ---- Giảm số tiền: giá trị từ 1.000 đến 10.000.000 ----
+    // ---------- Giảm số tiền: giá trị từ 1.000 đến 10.000.000 ----------
+
+    /* Giảm số tiền ngoài khoảng 1.000 đến 10.000.000 bị từ chối. */
     [Theory]
     [InlineData(-1000)]
     [InlineData(0)]
     [InlineData(999)]
     [InlineData(10_000_001)]
-    public void Giam_so_tien_ngoai_1000_den_10_trieu_bi_tu_choi(int value)
+    public void Create_FixedAmountOutOfRange_IsRejected(int value)
     {
         // Arrange
         var request = Req(type: VoucherType.Fixed, value: value);
@@ -133,11 +145,12 @@ public class VoucherCreationTests : VoucherTestBase
         Assert.Empty(Vouchers.List());
     }
 
+    /* Giảm số tiền trong khoảng 1.000 đến 10.000.000 được chấp nhận, gồm cả hai đầu mút. */
     [Theory]
     [InlineData(1_000)]
     [InlineData(500_000)]
     [InlineData(10_000_000)]
-    public void Giam_so_tien_trong_1000_den_10_trieu_duoc_chap_nhan(int value)
+    public void Create_FixedAmountInRange_IsAccepted(int value)
     {
         // Arrange
         var request = Req(type: VoucherType.Fixed, value: value);
@@ -150,12 +163,14 @@ public class VoucherCreationTests : VoucherTestBase
         Assert.Single(Vouchers.List());
     }
 
-    // ---- Số lượt dùng: từ 1 đến 1.000 ----
+    // ---------- Số lượt dùng: từ 1 đến 1.000 ----------
+
+    /* Số lượt dùng nhỏ hơn 1 hoặc lớn hơn 1.000 bị từ chối. */
     [Theory]
     [InlineData(-1)]
     [InlineData(0)]
     [InlineData(1_001)]
-    public void So_luot_dung_ngoai_1_den_1000_bi_tu_choi(int qty)
+    public void Create_QuantityOutOfRange_IsRejected(int qty)
     {
         // Arrange
         var request = Req(qty: qty);
@@ -168,10 +183,11 @@ public class VoucherCreationTests : VoucherTestBase
         Assert.Empty(Vouchers.List());
     }
 
+    /* Số lượt dùng từ 1 đến 1.000 được chấp nhận, gồm cả hai đầu mút. */
     [Theory]
     [InlineData(1)]
     [InlineData(1_000)]
-    public void So_luot_dung_trong_1_den_1000_duoc_chap_nhan(int qty)
+    public void Create_QuantityInRange_IsAccepted(int qty)
     {
         // Arrange
         var request = Req(qty: qty);
@@ -184,12 +200,16 @@ public class VoucherCreationTests : VoucherTestBase
         Assert.Single(Vouchers.List());
     }
 
-    // ---- Đơn tối thiểu: không bắt buộc, nếu nhập thì >= 0 ----
-    // YÊU CẦU ĐÃ ĐỔI: trước đây phải > 0 (0 bị từ chối), nay 0 hợp lệ.
+    // ---------- Đơn tối thiểu: không bắt buộc, nếu nhập thì >= 0 ----------
+
+    /*
+     * Đơn tối thiểu âm bị từ chối.
+     * Lưu ý: yêu cầu đã đổi, trước đây đơn tối thiểu phải > 0 (0 bị từ chối), nay 0 hợp lệ.
+     */
     [Theory]
     [InlineData(-1)]
     [InlineData(-5)]
-    public void Don_toi_thieu_am_bi_tu_choi(int min)
+    public void Create_NegativeMinOrder_IsRejected(int min)
     {
         // Arrange
         var request = Req(min: min);
@@ -202,11 +222,12 @@ public class VoucherCreationTests : VoucherTestBase
         Assert.Empty(Vouchers.List());
     }
 
+    /* Đơn tối thiểu từ 0 trở lên được chấp nhận. */
     [Theory]
     [InlineData(0)]
     [InlineData(1)]
     [InlineData(100_000)]
-    public void Don_toi_thieu_tu_0_tro_len_duoc_chap_nhan(int min)
+    public void Create_MinOrderZeroOrMore_IsAccepted(int min)
     {
         // Arrange
         var request = Req(min: min);
@@ -219,8 +240,9 @@ public class VoucherCreationTests : VoucherTestBase
         Assert.Single(Vouchers.List());
     }
 
+    /* Bỏ trống đơn tối thiểu thì được chấp nhận và lưu là 0. */
     [Fact]
-    public void Don_toi_thieu_bo_trong_duoc_chap_nhan_va_luu_la_0()
+    public void Create_MissingMinOrder_IsAcceptedAndStoredAsZero()
     {
         // Arrange
         var request = Req(min: null);
@@ -233,12 +255,14 @@ public class VoucherCreationTests : VoucherTestBase
         Assert.Single(Vouchers.List());
     }
 
-    // ---- Giảm tối đa: không bắt buộc; nếu nhập thì từ 1 đến 10.000.000 ----
-    // Các test của nhóm này để đơn tối thiểu trống (hoặc đủ lớn) để không vướng luật "giảm tối đa <= đơn tối thiểu".
+    // ---------- Giảm tối đa: không bắt buộc, nếu nhập thì từ 1 đến 10.000.000 ----------
+    // (Nhóm này để đơn tối thiểu trống để không vướng luật "giảm tối đa <= đơn tối thiểu".)
+
+    /* Giảm tối đa bằng 0 hoặc âm bị từ chối. */
     [Theory]
     [InlineData(0)]
     [InlineData(-1)]
-    public void Giam_toi_da_khong_duong_bi_tu_choi(int max)
+    public void Create_NonPositiveMaxDiscount_IsRejected(int max)
     {
         // Arrange
         var request = Req(min: null, max: max);
@@ -251,8 +275,9 @@ public class VoucherCreationTests : VoucherTestBase
         Assert.Empty(Vouchers.List());
     }
 
+    /* Giảm tối đa vượt 10.000.000 bị từ chối. */
     [Fact]
-    public void Giam_toi_da_vuot_10_trieu_bi_tu_choi()
+    public void Create_MaxDiscountAboveLimit_IsRejected()
     {
         // Arrange
         var request = Req(min: null, max: 10_000_001);
@@ -265,10 +290,11 @@ public class VoucherCreationTests : VoucherTestBase
         Assert.Empty(Vouchers.List());
     }
 
+    /* Giảm tối đa từ 1 đến 10.000.000 được chấp nhận, gồm cả hai đầu mút. */
     [Theory]
     [InlineData(1)]
     [InlineData(10_000_000)]
-    public void Giam_toi_da_trong_gioi_han_duoc_chap_nhan(int max)
+    public void Create_MaxDiscountWithinLimit_IsAccepted(int max)
     {
         // Arrange
         var request = Req(min: null, max: max);
@@ -281,8 +307,9 @@ public class VoucherCreationTests : VoucherTestBase
         Assert.Single(Vouchers.List());
     }
 
+    /* Bỏ trống giảm tối đa (không giới hạn) thì được chấp nhận. */
     [Fact]
-    public void Giam_toi_da_bo_trong_duoc_chap_nhan()
+    public void Create_MissingMaxDiscount_IsAccepted()
     {
         // Arrange
         var request = Req(max: null);
@@ -295,11 +322,13 @@ public class VoucherCreationTests : VoucherTestBase
         Assert.Single(Vouchers.List());
     }
 
-    // ---- Giảm tối đa phải <= đơn tối thiểu, chỉ kiểm khi cả hai đều có giá trị ----
+    // ---------- Giảm tối đa phải <= đơn tối thiểu, chỉ kiểm khi cả hai đều có giá trị ----------
+
+    /* Giảm tối đa lớn hơn đơn tối thiểu bị từ chối. */
     [Theory]
     [InlineData(100_000, 100_001)]
     [InlineData(100_000, 5_000_000)]
-    public void Giam_toi_da_lon_hon_don_toi_thieu_bi_tu_choi(int min, int max)
+    public void Create_MaxDiscountAboveMinOrder_IsRejected(int min, int max)
     {
         // Arrange
         var request = Req(min: min, max: max);
@@ -312,11 +341,12 @@ public class VoucherCreationTests : VoucherTestBase
         Assert.Empty(Vouchers.List());
     }
 
+    /* Giảm tối đa nhỏ hơn hoặc bằng đơn tối thiểu được chấp nhận (bằng nhau vẫn hợp lệ). */
     [Theory]
     [InlineData(100_000, 1)]
     [InlineData(100_000, 50_000)]
     [InlineData(100_000, 100_000)]
-    public void Giam_toi_da_nho_hon_hoac_bang_don_toi_thieu_duoc_chap_nhan(int min, int max)
+    public void Create_MaxDiscountNotAboveMinOrder_IsAccepted(int min, int max)
     {
         // Arrange
         var request = Req(min: min, max: max);
@@ -329,8 +359,9 @@ public class VoucherCreationTests : VoucherTestBase
         Assert.Single(Vouchers.List());
     }
 
+    /* Bỏ trống đơn tối thiểu thì không so sánh với giảm tối đa. */
     [Fact]
-    public void Bo_trong_don_toi_thieu_thi_khong_so_sanh_voi_giam_toi_da()
+    public void Create_MissingMinOrder_SkipsMaxDiscountComparison()
     {
         // Arrange
         var request = Req(min: null, max: 50_000);
@@ -343,10 +374,14 @@ public class VoucherCreationTests : VoucherTestBase
         Assert.Single(Vouchers.List());
     }
 
+    /*
+     * Quy ước cần xác nhận: đơn tối thiểu bằng 0 vẫn tính là "có giá trị" khi so sánh,
+     * nên đơn tối thiểu 0 kèm giảm tối đa 1 bị từ chối. Chỉ null mới là "không có giá trị".
+     */
     [Fact]
-    public void Don_toi_thieu_bang_0_van_tinh_la_co_gia_tri_khi_so_sanh()
+    public void Create_ZeroMinOrder_CountsAsValueWhenComparing()
     {
-        // Arrange: quy ước, chỉ null mới là "không có giá trị"
+        // Arrange
         var request = Req(min: 0, max: 1);
 
         // Act
@@ -357,14 +392,16 @@ public class VoucherCreationTests : VoucherTestBase
         Assert.Empty(Vouchers.List());
     }
 
-    // ---- Hết hạn: bỏ trống hoặc phải lớn hơn thời điểm hiện tại ----
+    // ---------- Hết hạn: bỏ trống hoặc phải lớn hơn thời điểm hiện tại ----------
+
+    /* Ngày hết hạn trong quá khứ bị từ chối. daysFromNow là số ngày lệch so với "bây giờ" (âm là quá khứ). */
     [Theory]
     [InlineData(-1)]
     [InlineData(-30)]
-    public void Het_han_o_qua_khu_bi_tu_choi(int soNgayLechSoVoiHienTai)
+    public void Create_ExpiryInThePast_IsRejected(int daysFromNow)
     {
         // Arrange
-        var request = Req(exp: Now.AddDays(soNgayLechSoVoiHienTai));
+        var request = Req(exp: Now.AddDays(daysFromNow));
 
         // Act
         var error = Record.Exception(() => Vouchers.Create(request));
@@ -374,13 +411,14 @@ public class VoucherCreationTests : VoucherTestBase
         Assert.Empty(Vouchers.List());
     }
 
+    /* Ngày hết hạn trong tương lai được chấp nhận. */
     [Theory]
     [InlineData(1)]
     [InlineData(365)]
-    public void Het_han_o_tuong_lai_duoc_chap_nhan(int soNgayLechSoVoiHienTai)
+    public void Create_ExpiryInTheFuture_IsAccepted(int daysFromNow)
     {
         // Arrange
-        var expiresAt = Now.AddDays(soNgayLechSoVoiHienTai);
+        var expiresAt = Now.AddDays(daysFromNow);
         var request = Req(exp: expiresAt);
 
         // Act
@@ -391,9 +429,9 @@ public class VoucherCreationTests : VoucherTestBase
         Assert.Single(Vouchers.List());
     }
 
-    // Ranh giới: "phải lớn hơn" thời điểm hiện tại, nên đúng bằng thì bị từ chối.
+    /* Ranh giới: yêu cầu là "phải lớn hơn" thời điểm hiện tại, nên đúng bằng thì bị từ chối. */
     [Fact]
-    public void Het_han_dung_bang_thoi_diem_hien_tai_bi_tu_choi()
+    public void Create_ExpiryExactlyNow_IsRejected()
     {
         // Arrange
         var request = Req(exp: Now);
@@ -406,8 +444,9 @@ public class VoucherCreationTests : VoucherTestBase
         Assert.Empty(Vouchers.List());
     }
 
+    /* Ranh giới: sau thời điểm hiện tại 1 giây là hợp lệ. */
     [Fact]
-    public void Het_han_sau_thoi_diem_hien_tai_1_giay_duoc_chap_nhan()
+    public void Create_ExpiryOneSecondAfterNow_IsAccepted()
     {
         // Arrange
         var request = Req(exp: Now.AddSeconds(1));
@@ -420,8 +459,9 @@ public class VoucherCreationTests : VoucherTestBase
         Assert.Single(Vouchers.List());
     }
 
+    /* Bỏ trống ngày hết hạn (không bao giờ hết hạn) thì được chấp nhận. */
     [Fact]
-    public void Het_han_bo_trong_duoc_chap_nhan()
+    public void Create_MissingExpiry_IsAccepted()
     {
         // Arrange
         var request = Req(exp: null);

@@ -13,24 +13,7 @@ public class VoucherService
 
     public Voucher Create(CreateVoucherRequest req)
     {
-        if (string.IsNullOrWhiteSpace(req.Code))
-            throw new ArgumentException("Thiếu mã voucher");
-        if (!System.Text.RegularExpressions.Regex.IsMatch(req.Code, "^[A-Z0-9]{4,}$"))
-            throw new ArgumentException("Mã voucher tối thiểu 4 ký tự, chỉ gồm chữ in hoa A-Z và số 0-9");
-        if (req.Type == VoucherType.Percent && (req.Value < 1 || req.Value > 100))
-            throw new ArgumentException("% giảm phải từ 1 đến 100");
-        if (req.Type == VoucherType.Fixed && (req.Value < 1_000 || req.Value > 10_000_000))
-            throw new ArgumentException("Số tiền giảm phải từ 1.000 đến 10.000.000");
-        if (req.MinOrder < 0)
-            throw new ArgumentException("Đơn tối thiểu không được âm");
-        if (req.MaxDiscount is <= 0 or > 10_000_000)
-            throw new ArgumentException("Giảm tối đa phải từ 1 đến 10.000.000");
-        if (req.MaxDiscount is { } maxDiscount && req.MinOrder is { } minOrder && maxDiscount > minOrder)
-            throw new ArgumentException("Giảm tối đa không được lớn hơn đơn tối thiểu");
-        if (req.Quantity < 1 || req.Quantity > 1_000)
-            throw new ArgumentException("Số lượt dùng phải từ 1 đến 1.000");
-        if (req.ExpiresAt is { } expiresAt && expiresAt <= DateTime.UtcNow)
-            throw new ArgumentException("Ngày hết hạn phải sau thời điểm hiện tại (hoặc bỏ trống)");
+        VoucherRules.Validate(req, DateTime.UtcNow);
 
         var voucher = new Voucher
         {

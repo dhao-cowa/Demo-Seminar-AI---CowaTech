@@ -27,6 +27,8 @@ public class VoucherService
             throw new ArgumentException("Giảm tối đa phải từ 1 đến 10.000.000");
         if (req.Quantity < 1 || req.Quantity > 1_000)
             throw new ArgumentException("Số lượt dùng phải từ 1 đến 1.000");
+        if (req.ExpiresAt is { } expiresAt && expiresAt <= DateTime.UtcNow)
+            throw new ArgumentException("Ngày hết hạn phải sau thời điểm hiện tại (hoặc bỏ trống)");
 
         var voucher = new Voucher
         {

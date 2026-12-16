@@ -27,6 +27,7 @@ public class OrderService
         {
             var product = data.Products.FirstOrDefault(p => p.Id == line.ProductId);
             if (product is null) continue;
+            product.Stock -= line.Quantity;
             order.Items.Add(new OrderItem
             {
                 ProductId = product.Id,

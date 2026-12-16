@@ -12,7 +12,7 @@
 <h1>Mua hàng</h1>
 
 <table>
-  <thead><tr><th>Mặt hàng</th><th class="num">Giá</th><th class="num">Số lượng</th></tr></thead>
+  <thead><tr><th>Mặt hàng</th><th class="num">Giá</th><th class="num">Còn lại</th><th class="num">Số lượng mua</th></tr></thead>
   <tbody id="products"></tbody>
 </table>
 
@@ -78,7 +78,7 @@ async function buy() {
       customerName: $('customer').value, items: cart(), voucherCode: $('code').value || null
     });
     setMsg('buyMsg', 'Đã mua', true);
-    document.querySelectorAll('[data-pid]').forEach(i => i.value = 0);
+    await loadProducts();
     recalc();
     loadOrders();
   } catch (e) { setMsg('buyMsg', e.message, false); }
@@ -91,14 +91,16 @@ async function loadOrders() {
     <td class="num">${fmt(o.subtotal)}</td><td class="num">${fmt(o.discount)}</td><td class="num">${fmt(o.total)}</td></tr>`).join('');
 }
 
-(async () => {
+async function loadProducts() {
   products = await call('/api/products');
   $('products').innerHTML = products.length
-    ? products.map(p => `<tr><td>${p.name}</td><td class="num">${fmt(p.price)}</td>
-        <td class="num"><input type="number" min="0" value="0" data-pid="${p.id}" style="width:64px" oninput="recalc()"></td></tr>`).join('')
-    : '<tr><td colspan="3">Chưa có mặt hàng. Hãy thêm ở trang "Thêm hàng".</td></tr>';
-  loadOrders();
-})();
+    ? products.map(p => `<tr><td>${p.name}</td><td class="num">${fmt(p.price)}</td><td class="num">${p.stock}</td>
+        <td class="num"><input type="number" min="0" max="${p.stock}" value="0" data-pid="${p.id}" style="width:64px" oninput="recalc()"></td></tr>`).join('')
+    : '<tr><td colspan="4">Chưa có mặt hàng. Hãy thêm ở trang "Thêm hàng".</td></tr>';
+}
+
+loadProducts();
+loadOrders();
 </script>
 </body>
 </html>

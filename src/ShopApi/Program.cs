@@ -26,10 +26,10 @@ if (!store.Exists)
     {
         Products =
         {
-            new() { Id = 1, Name = "Bàn phím cơ", Price = 850_000 },
-            new() { Id = 2, Name = "Chuột không dây", Price = 320_000 },
-            new() { Id = 3, Name = "Tai nghe", Price = 540_000 },
-            new() { Id = 4, Name = "Lót chuột", Price = 90_000 },
+            new() { Id = 1, Name = "Bàn phím cơ", Price = 850_000, Stock = 10 },
+            new() { Id = 2, Name = "Chuột không dây", Price = 320_000, Stock = 20 },
+            new() { Id = 3, Name = "Tai nghe", Price = 540_000, Stock = 15 },
+            new() { Id = 4, Name = "Lót chuột", Price = 90_000, Stock = 50 },
         }
     });
 }

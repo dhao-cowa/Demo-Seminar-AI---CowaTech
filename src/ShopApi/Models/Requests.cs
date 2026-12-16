@@ -1,6 +1,6 @@
 namespace ShopApi.Models;
 
-public record CreateProductRequest(string Name, decimal Price);
+public record CreateProductRequest(string Name, decimal Price, int Stock);
 
 public record CartLine(int ProductId, int Quantity);
 

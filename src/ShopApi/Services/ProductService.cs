@@ -21,7 +21,8 @@ public class ProductService
         {
             Id = data.Products.Count == 0 ? 1 : data.Products.Max(p => p.Id) + 1,
             Name = req.Name,
-            Price = req.Price
+            Price = req.Price,
+            Stock = req.Stock
         };
         data.Products.Add(product);
         _store.Save(data);

@@ -15,11 +15,13 @@
 <input id="name" class="wide">
 <label>Giá (đ)</label>
 <input id="price" type="number" value="100000">
+<label>Số lượng</label>
+<input id="stock" type="number" value="10">
 <p><button class="primary" type="button" onclick="create()">Thêm</button> <span id="msg"></span></p>
 
 <h2>Danh sách mặt hàng</h2>
 <table>
-  <thead><tr><th>Mã</th><th>Tên</th><th class="num">Giá</th></tr></thead>
+  <thead><tr><th>Mã</th><th>Tên</th><th class="num">Giá</th><th class="num">Số lượng</th></tr></thead>
   <tbody id="list"></tbody>
 </table>
 
@@ -29,7 +31,7 @@ renderNav('/products.html');
 
 async function create() {
   try {
-    await call('/api/products', 'POST', { name: $('name').value, price: +$('price').value });
+    await call('/api/products', 'POST', { name: $('name').value, price: +$('price').value, stock: +$('stock').value });
     setMsg('msg', 'Đã thêm', true);
     $('name').value = '';
     load();
@@ -39,7 +41,7 @@ async function create() {
 async function load() {
   const list = await call('/api/products');
   $('list').innerHTML = list.map(p =>
-    `<tr><td>${p.id}</td><td>${p.name}</td><td class="num">${fmt(p.price)}</td></tr>`).join('');
+    `<tr><td>${p.id}</td><td>${p.name}</td><td class="num">${fmt(p.price)}</td><td class="num">${p.stock}</td></tr>`).join('');
 }
 
 load();

@@ -111,46 +111,46 @@ Logic tính giảm giá bị chép ở hai nơi (`VoucherService.Apply` và `Ord
 
 ## Bộ vấn đề (xếp từ dễ đến khó)
 
-Mỗi vấn đề là một tình huống phát sinh khi phát triển phần mềm, kèm phương pháp dùng để giải quyết và nhánh tương ứng.
+Mỗi vấn đề là một tình huống thường gặp khi phát triển phần mềm, kèm phương pháp xử lý và nhánh minh hoạ tương ứng.
 
 ### Vấn đề 1: TDD (nhánh `tdd`)
 
-**Vấn đề.** Khi có quá nhiều trường hợp phát sinh mà người làm không quản hết được, mỗi lần sửa lỗi chỉ sửa đúng trường hợp đang cần. Lần sau quên mất luồng cũ nên sửa lại bị dính lỗi cũ.
+**Vấn đề.** Hệ thống có nhiều trường hợp nghiệp vụ phát sinh dần theo thời gian, vượt quá khả năng ghi nhớ của người làm. Mỗi lần sửa lỗi, người sửa thường chỉ xử lý đúng trường hợp trước mắt mà không nhớ hết các luồng đã có. Hệ quả là một thay đổi mới có thể làm lỗi cũ xuất hiện lại.
 
-**Giải pháp.** Viết test trước khi sửa code, theo vòng lặp red → green → refactor. Các test này được giữ lại để chặn những lần sửa khác làm phát sinh lại lỗi cũ.
+**Giải pháp.** Viết test trước khi sửa code, theo chu trình red → green → refactor. Các test được giữ lại trong dự án và đóng vai trò hàng rào, ngăn những lần sửa sau phá vỡ hành vi đã đúng.
 
-**Ví dụ.** API tự kiểm tra dữ liệu khi tạo voucher:
+**Ví dụ.** API tự kiểm tra dữ liệu khi tạo voucher theo các quy tắc sau:
 
 | Trường | Quy tắc |
 |---|---|
-| Mã voucher | Ít nhất 4 ký tự, chỉ gồm A-Z và 0-9 |
-| Giá trị, loại giảm theo % | Từ 1 đến 100 |
-| Giá trị, loại giảm theo số tiền | Từ 1.000 đến 10.000.000 |
-| Số lượt dùng | Tối đa 1.000 |
-| Giảm tối đa | Tối đa 10.000.000; không bắt buộc; nếu có giá trị thì phải nhỏ hơn hoặc bằng đơn tối thiểu (khi đơn tối thiểu cũng có giá trị) |
-| Đơn tối thiểu | Lớn hơn hoặc bằng 0; không bắt buộc |
-| Hết hạn | Được bỏ trống; nếu nhập thì phải lớn hơn ngày hiện tại |
+| Mã voucher | Tối thiểu 4 ký tự, chỉ gồm A-Z và 0-9 |
+| Giá trị (loại giảm theo %) | Từ 1 đến 100 |
+| Giá trị (loại giảm theo số tiền) | Từ 1.000 đến 10.000.000 |
+| Số lượt dùng | Không quá 1.000 |
+| Giảm tối đa | Không bắt buộc. Nếu nhập thì không quá 10.000.000, và không vượt đơn tối thiểu (khi đơn tối thiểu cũng được nhập) |
+| Đơn tối thiểu | Không bắt buộc. Nếu nhập thì phải lớn hơn hoặc bằng 0 |
+| Hết hạn | Không bắt buộc. Nếu nhập thì phải sau thời điểm hiện tại |
 
-Lưu ý: bộ quy tắc này khác với mục "Quy tắc nghiệp vụ (đề bài)" ở trên (ví dụ đơn tối thiểu trước đây phải lớn hơn 0). Đây chính là kiểu thay đổi yêu cầu mà test phải bảo vệ.
+Lưu ý: bộ quy tắc này khác mục "Quy tắc nghiệp vụ (đề bài)" ở trên (ví dụ trước đây đơn tối thiểu phải lớn hơn 0). Đây là kiểu thay đổi yêu cầu mà bộ test cần bảo vệ.
 
 ### Vấn đề 2: BDD (nhánh `bdd-tdd`)
 
-**Vấn đề.** Các quy tắc nghiệp vụ theo nhu cầu, hoặc do chấp nhận đánh đổi, không phải lúc nào cũng mô tả rõ được trong code. Hệ quả:
+**Vấn đề.** Nhiều quy tắc nghiệp vụ xuất phát từ nhu cầu kinh doanh hoặc từ những đánh đổi đã được chấp nhận, nên chỉ đọc code thì không thấy hết lý do đằng sau. Điều này dẫn đến:
 
-- Đọc một đoạn code, thấy có dòng thừa hoặc không hợp lý, tưởng nên loại bỏ. Loại bỏ xong thì gây lỗi.
-- Chất lượng tính năng bàn giao kém.
-- Dev hiểu sai yêu cầu nghiệp vụ do khác biệt về từ ngữ chuyên môn (ví dụ thẻ ghi nợ và thẻ tín dụng).
+- Người đọc code thấy một đoạn có vẻ thừa hoặc không hợp lý và gỡ bỏ, làm hỏng một quy tắc nghiệp vụ.
+- Chất lượng tính năng khi bàn giao không đồng đều.
+- Dev và BA hiểu khác nhau về cùng một thuật ngữ chuyên môn (ví dụ thẻ ghi nợ và thẻ tín dụng), dẫn đến làm sai yêu cầu.
 
-**Giải pháp.** Dùng BDD mô tả các trường hợp và kết quả mong đợi, để thống nhất chất lượng bàn giao và tránh hiểu sai ý giữa dev và BA.
+**Giải pháp.** Dùng BDD để mô tả các tình huống và kết quả mong đợi bằng ngôn ngữ chung của dev và BA. Các mô tả này là thước đo thống nhất khi nghiệm thu, giúp tránh hiểu sai ý giữa hai bên.
 
 **Ví dụ.** Ba quy tắc nghiệp vụ:
 
-1. **Giới hạn mua.** Mỗi hoá đơn chỉ được mua tối đa 4 sản phẩm, mỗi sản phẩm tối đa 4 cái. Lý do: các mặt hàng đang khan hiếm, cần tránh đầu cơ.
+1. **Giới hạn mua hàng.** Mỗi hoá đơn có tối đa 4 sản phẩm, mỗi sản phẩm mua tối đa 4 cái. Mục đích là hạn chế đầu cơ khi các mặt hàng đang khan hiếm.
 2. **Công thức tính giá hoá đơn.** `(tổng của (mặt hàng × số lượng tương ứng) × thuế 10%) − giảm giá`.
-3. **Đặt hàng khi kho không đủ.** Có hai tình huống:
-   - Khách đặt hàng nhưng kho không đủ hàng (thông tin giữa kho và phần mềm bị lệch).
-   - Phần mềm có lỗi: đúng ra không được nhận đơn vì không đủ hàng nhưng vẫn xác nhận đã nhận.
+3. **Xử lý đơn khi kho không đủ hàng.** Tình huống này có hai nguyên nhân:
+   - Số liệu tồn kho và phần mềm bị lệch nhau.
+   - Phần mềm lỗi: lẽ ra phải từ chối đơn vì không đủ hàng nhưng lại xác nhận đã nhận.
 
-   Cả hai trường hợp đều phải đánh dấu lỗi, để bên chăm sóc khách hàng liên hệ riêng thông qua màn hình lỗi của họ.
+   Ở cả hai trường hợp, đơn cần được đánh dấu lỗi và hiện trên màn hình lỗi của bộ phận chăm sóc khách hàng, để bộ phận này liên hệ xử lý riêng với khách.
 
-Lưu ý: ba quy tắc này chưa có trong mục "Quy tắc nghiệp vụ (đề bài)" ở trên (hiện chưa có thuế, chưa có giới hạn 4, chưa có đánh dấu lỗi và màn hình lỗi).
+Lưu ý: ba quy tắc này chưa có trong mục "Quy tắc nghiệp vụ (đề bài)" ở trên (hiện chưa có thuế, chưa có giới hạn 4 và chưa có đánh dấu lỗi hay màn hình lỗi).

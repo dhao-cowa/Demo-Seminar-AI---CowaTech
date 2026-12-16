@@ -75,4 +75,4 @@ public class ReportOrderErrorRequest
 }
 
 // Kết quả trả về, không cần validate nên giữ record.
-public record ApplyVoucherResult(bool Valid, string Message, decimal Subtotal, decimal Discount, decimal Total);
+public record ApplyVoucherResult(bool Valid, string Message, decimal Subtotal, decimal Tax, decimal Discount, decimal Total);

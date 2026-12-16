@@ -31,5 +31,15 @@ public class VouchersController : ControllerBase
 
     // Áp dụng thử voucher lên giỏ hàng, chưa tạo đơn, chưa trừ lượt dùng.
     [HttpPost("apply")]
-    public ApplyVoucherResult Apply(ApplyVoucherRequest req) => _vouchers.Apply(req);
+    public IActionResult Apply(ApplyVoucherRequest req)
+    {
+        try
+        {
+            return Ok(_vouchers.Apply(req));
+        }
+        catch (ArgumentException e)
+        {
+            return BadRequest(new { error = e.Message });
+        }
+    }
 }

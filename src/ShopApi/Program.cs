@@ -35,6 +35,7 @@ builder.Services.AddSingleton(new JsonFileStore(dataFile));
 builder.Services.AddScoped<ProductService>();
 builder.Services.AddScoped<VoucherService>();
 builder.Services.AddScoped<OrderService>();
+builder.Services.AddScoped<CareService>();
 
 var app = builder.Build();
 

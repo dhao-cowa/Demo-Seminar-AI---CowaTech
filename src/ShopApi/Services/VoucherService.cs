@@ -39,32 +39,20 @@ public class VoucherService
     }
 
     // Áp dụng thử voucher lên giỏ hàng (chưa tạo đơn, chưa trừ lượt dùng).
+    // Dùng chung VoucherEvaluator và OrderPricing với việc đặt đơn nên kết quả luôn khớp đơn thật.
     public ApplyVoucherResult Apply(ApplyVoucherRequest req)
     {
+        DtoValidator.ValidateOrThrow(req, _clock);
+
         var data = _store.Load();
-        var subtotal = req.Items.Sum(l => (data.Products.FirstOrDefault(p => p.Id == l.ProductId)?.Price ?? 0) * l.Quantity);
+        var subtotal = req.Items.Sum(line =>
+            (data.Products.FirstOrDefault(p => p.Id == line.ProductId)?.Price
+                ?? throw new ArgumentException("Sản phẩm không tồn tại")) * line.Quantity);
 
         var voucher = data.Vouchers.FirstOrDefault(v => v.Code == req.Code);
-        if (voucher is null)
-            return new(false, "Mã không tồn tại", subtotal, 0, subtotal);
-        if (voucher.ExpiresAt < DateTime.UtcNow)
-            return new(false, "Mã đã hết hạn", subtotal, 0, subtotal);
-        if (voucher.Used >= voucher.Quantity)
-            return new(false, "Mã đã hết lượt dùng", subtotal, 0, subtotal);
-        if (subtotal < voucher.MinOrder)
-            return new(false, $"Đơn tối thiểu {voucher.MinOrder:N0}đ", subtotal, 0, subtotal);
+        var check = VoucherEvaluator.Check(voucher, subtotal, _clock.GetUtcNow().UtcDateTime);
 
-        decimal discount;
-        if (voucher.Type == VoucherType.Percent)
-        {
-            discount = subtotal * voucher.Value / 100;
-            if (voucher.MaxDiscount is { } max && discount > max) discount = max;
-        }
-        else
-        {
-            discount = voucher.Value;
-        }
-
-        return new(true, "Áp dụng thành công", subtotal, discount, subtotal - discount);
+        var price = OrderPricing.Calculate(subtotal, check.IsValid ? voucher : null);
+        return new ApplyVoucherResult(check.IsValid, check.Message, price.Subtotal, price.Tax, price.Discount, price.Total);
     }
 }

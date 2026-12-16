@@ -25,6 +25,8 @@ public class VoucherService
             throw new ArgumentException("Đơn tối thiểu không được âm");
         if (req.MaxDiscount is <= 0 or > 10_000_000)
             throw new ArgumentException("Giảm tối đa phải từ 1 đến 10.000.000");
+        if (req.MaxDiscount is { } maxDiscount && req.MinOrder is { } minOrder && maxDiscount > minOrder)
+            throw new ArgumentException("Giảm tối đa không được lớn hơn đơn tối thiểu");
         if (req.Quantity < 1 || req.Quantity > 1_000)
             throw new ArgumentException("Số lượt dùng phải từ 1 đến 1.000");
         if (req.ExpiresAt is { } expiresAt && expiresAt <= DateTime.UtcNow)

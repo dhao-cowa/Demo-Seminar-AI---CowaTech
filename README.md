@@ -184,3 +184,26 @@ Lưu ý: bốn quy tắc này chưa có trong mục "Quy tắc nghiệp vụ (đ
 3. **Thiếu thống nhất giữa các thành phần.** Mỗi thành phần tự validate và tự dựng rào cản để vá lỗi của riêng mình, dẫn đến trùng lặp code và khó bảo trì.
 
 Lưu ý: nhánh `main` đã có sẵn các dấu hiệu tương tự (ví dụ logic tính giảm giá chép ở hai nơi, mỗi service tự đọc và ghi file dữ liệu), và repo hiện chưa có bộ thiết kế nào trong `.claude/feature/`. Các skill `arch-*` trong `.claude/` là công cụ để soạn thiết kế, giúp agent code theo thiết kế và rà soát sai phạm.
+
+### Vấn đề 4: Module sâu, kiến trúc codebase (nhánh `deep-module`)
+
+**Vấn đề.** Khi nghiệp vụ phát triển và tính năng mới liên tục được thêm vào, code phình to rất nhanh nếu không được quy hoạch. Các biểu hiện thường gặp:
+
+- Các rule không được đặt đúng chỗ nên bị lặp code.
+- Phạm vi không rõ ràng: luồng nào cũng có thể sửa dữ liệu, không có rào cản. Nếu có rào cản thì cũng bị lặp ở nhiều nơi.
+- Hàm và class không rõ mục đích, nên không ai dám dùng lại, hoặc dùng lại sai ý.
+- Sửa một tính năng có thể làm hỏng hàng loạt tính năng khác.
+- Giá trị bị truyền sai nhưng lỗi nằm ẩn, đến khi một luồng ít gặp chạy trên production mới bị phát hiện.
+- Khó đổi công cụ, framework hay công nghệ vì code bị gắn chặt vào một công nghệ cụ thể. Ví dụ không chuyển được database vì database mới không hỗ trợ các công cụ của database cũ.
+
+**Giải pháp.** Xây dựng kiến trúc rõ ràng, mỗi thành phần có phạm vi và vai trò riêng, và tách nghiệp vụ khỏi công nghệ, công cụ.
+
+**Ví dụ.** Các hướng kiến trúc và nguyên tắc thiết kế có thể dùng:
+
+| Nhóm | Hướng áp dụng |
+|---|---|
+| Kiến trúc tổng thể | Clean Architecture; N-tier (Layered); MVC; Event-Driven Design |
+| Mô hình hoá nghiệp vụ | Domain-Driven Design (DDD); Rich Domain Model |
+| Nguyên tắc viết code | Lập trình hướng đối tượng (OOP); Design Pattern (GoF); Clean Code |
+
+Lưu ý: nhánh `main` đang ở dạng ngược lại (module nông). Các đối tượng như `Voucher`, `Order` cho gán mọi trường từ bên ngoài, luật nghiệp vụ nằm rải ở các service, và mọi service đều đọc ghi thẳng file dữ liệu nên khó đổi sang công nghệ lưu trữ khác.

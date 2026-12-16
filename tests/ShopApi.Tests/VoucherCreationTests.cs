@@ -28,6 +28,22 @@ public class VoucherCreationTests : VoucherTestBase
     public void Giam_theo_phan_tram_trong_1_den_100_duoc_chap_nhan(int value)
         => AssertAccepted(Req(type: VoucherType.Percent, value: value));
 
+    // ---- Giảm số tiền: giá trị từ 1.000 đến 10.000.000 ----
+    [Theory]
+    [InlineData(-1000)]
+    [InlineData(0)]
+    [InlineData(999)]
+    [InlineData(10_000_001)]
+    public void Giam_so_tien_ngoai_1000_den_10_trieu_bi_tu_choi(int value)
+        => AssertRejected(Req(type: VoucherType.Fixed, value: value));
+
+    [Theory]
+    [InlineData(1_000)]
+    [InlineData(500_000)]
+    [InlineData(10_000_000)]
+    public void Giam_so_tien_trong_1000_den_10_trieu_duoc_chap_nhan(int value)
+        => AssertAccepted(Req(type: VoucherType.Fixed, value: value));
+
     // ---- Đơn tối thiểu: hiện phải > 0 ----
     [Theory]
     [InlineData(0)]

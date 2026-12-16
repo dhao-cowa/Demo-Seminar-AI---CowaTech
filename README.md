@@ -60,30 +60,6 @@ Ba tính năng:
 
 `type` của voucher là `Percent` hoặc `Fixed`. Lỗi dữ liệu trả về 400 kèm `{ "error": "..." }`.
 
-## Bộ vấn đề (xếp từ dễ đến khó)
-
-Mỗi vấn đề là một tình huống phát sinh khi phát triển phần mềm, kèm phương pháp dùng để giải quyết và nhánh tương ứng.
-
-### Vấn đề 1: TDD (nhánh `tdd`)
-
-**Vấn đề.** Khi có quá nhiều trường hợp phát sinh mà người làm không quản hết được, mỗi lần sửa lỗi chỉ sửa đúng trường hợp đang cần. Lần sau quên mất luồng cũ nên sửa lại bị dính lỗi cũ.
-
-**Giải pháp.** Viết test trước khi sửa code, theo vòng lặp red → green → refactor. Các test này được giữ lại để chặn những lần sửa khác làm phát sinh lại lỗi cũ.
-
-**Ví dụ.** API tự kiểm tra dữ liệu khi tạo voucher:
-
-| Trường | Quy tắc |
-|---|---|
-| Mã voucher | Ít nhất 4 ký tự, chỉ gồm A-Z và 0-9 |
-| Giá trị, loại giảm theo % | Từ 1 đến 100 |
-| Giá trị, loại giảm theo số tiền | Từ 1.000 đến 10.000.000 |
-| Số lượt dùng | Tối đa 1.000 |
-| Giảm tối đa | Tối đa 10.000.000; không bắt buộc |
-| Đơn tối thiểu | Lớn hơn hoặc bằng 0; không bắt buộc |
-| Hết hạn | Được bỏ trống; nếu nhập thì phải lớn hơn ngày hiện tại |
-
-Lưu ý: bộ quy tắc này khác với mục "Quy tắc nghiệp vụ (đề bài)" ở trên (ví dụ đơn tối thiểu trước đây phải lớn hơn 0). Đây chính là kiểu thay đổi yêu cầu mà test phải bảo vệ.
-
 ## Các nhánh (đi theo thứ tự, mỗi nhánh tách từ nhánh trước)
 
 | Nhánh | Nội dung | Ý trong seminar |
@@ -132,3 +108,27 @@ Logic tính giảm giá bị chép ở hai nơi (`VoucherService.Apply` và `Ord
 - Đơn không có sản phẩm, số lượng ≤ 0, sản phẩm không tồn tại vẫn được chấp nhận.
 - Thêm hàng với giá âm, số lượng âm hoặc tên trùng vẫn được chấp nhận.
 - Mua vượt số lượng tồn vẫn được (backend không kiểm tra, chỉ ô nhập trên trang giới hạn max), tồn kho thành số âm.
+
+## Bộ vấn đề (xếp từ dễ đến khó)
+
+Mỗi vấn đề là một tình huống phát sinh khi phát triển phần mềm, kèm phương pháp dùng để giải quyết và nhánh tương ứng.
+
+### Vấn đề 1: TDD (nhánh `tdd`)
+
+**Vấn đề.** Khi có quá nhiều trường hợp phát sinh mà người làm không quản hết được, mỗi lần sửa lỗi chỉ sửa đúng trường hợp đang cần. Lần sau quên mất luồng cũ nên sửa lại bị dính lỗi cũ.
+
+**Giải pháp.** Viết test trước khi sửa code, theo vòng lặp red → green → refactor. Các test này được giữ lại để chặn những lần sửa khác làm phát sinh lại lỗi cũ.
+
+**Ví dụ.** API tự kiểm tra dữ liệu khi tạo voucher:
+
+| Trường | Quy tắc |
+|---|---|
+| Mã voucher | Ít nhất 4 ký tự, chỉ gồm A-Z và 0-9 |
+| Giá trị, loại giảm theo % | Từ 1 đến 100 |
+| Giá trị, loại giảm theo số tiền | Từ 1.000 đến 10.000.000 |
+| Số lượt dùng | Tối đa 1.000 |
+| Giảm tối đa | Tối đa 10.000.000; không bắt buộc |
+| Đơn tối thiểu | Lớn hơn hoặc bằng 0; không bắt buộc |
+| Hết hạn | Được bỏ trống; nếu nhập thì phải lớn hơn ngày hiện tại |
+
+Lưu ý: bộ quy tắc này khác với mục "Quy tắc nghiệp vụ (đề bài)" ở trên (ví dụ đơn tối thiểu trước đây phải lớn hơn 0). Đây chính là kiểu thay đổi yêu cầu mà test phải bảo vệ.

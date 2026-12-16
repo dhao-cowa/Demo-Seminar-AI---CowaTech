@@ -51,14 +51,27 @@ public class CreateVoucherRequest
 public class ApplyVoucherRequest
 {
     public string Code { get; init; } = "";
+
+    [CartLimits]
     public List<CartLine> Items { get; init; } = new();
 }
 
 public class CreateOrderRequest
 {
+    // Tên khách dùng để nhận diện khách (ví dụ khi xét khách VIP) nên không được để trống.
+    [Required(ErrorMessage = "Thiếu tên khách")]
     public string CustomerName { get; init; } = "";
+
+    [CartLimits]
     public List<CartLine> Items { get; init; } = new();
+
     public string? VoucherCode { get; init; }
+}
+
+public class ReportOrderErrorRequest
+{
+    [Required(ErrorMessage = "Thiếu lý do báo lỗi")]
+    public string Reason { get; init; } = "";
 }
 
 // Kết quả trả về, không cần validate nên giữ record.

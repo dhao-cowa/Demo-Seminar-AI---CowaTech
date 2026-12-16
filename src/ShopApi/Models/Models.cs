@@ -42,9 +42,20 @@ public class Order
     public List<OrderItem> Items { get; set; } = new();
     public string? VoucherCode { get; set; }
     public decimal Subtotal { get; set; }
+    public decimal Tax { get; set; }
     public decimal Discount { get; set; }
     public decimal Total { get; set; }
     public DateTime CreatedAt { get; set; }
+
+    /// Received: đơn được nhận bình thường. Error: đơn bị đánh dấu lỗi, chờ bộ phận chăm sóc khách hàng liên hệ.
+    public OrderStatus Status { get; set; } = OrderStatus.Received;
+    public string? ErrorReason { get; set; }
+}
+
+public enum OrderStatus
+{
+    Received,
+    Error
 }
 
 // Toàn bộ dữ liệu lưu trong một file JSON.

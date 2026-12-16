@@ -131,6 +131,8 @@ Các quy ước dưới đây lấy từ tài liệu chính thức của Reqnrol
 - Tên tình huống dạng "điều kiện → kết quả". Tên file tiếng Anh kebab-case.
 
 **Step definition** (thư mục `tests/ShopApi.Behavior/StepDefinitions/`)
+- Mỗi file `.feature` có một file step riêng cùng tên (`order-limits.feature` ↔ `OrderLimitsSteps.cs`, `order-pricing.feature` ↔ `OrderPricingSteps.cs`, `insufficient-stock.feature` ↔ `InsufficientStockSteps.cs`, `vip-customers.feature` ↔ `VipCustomersSteps.cs`), chứa các step chỉ feature đó dùng.
+- Step dùng chung cho nhiều feature (dựng mặt hàng và voucher, đặt đơn, thời gian trôi, đơn được nhận hay bị từ chối, tồn kho, lượt voucher) nằm trong `CommonSteps.cs`. Lý do: step definition của Reqnroll là toàn cục, một câu chỉ được định nghĩa một lần, viết lặp ở nhiều feature sẽ bị báo trùng.
 - Nội dung trong `[Given]`, `[When]`, `[Then]` là câu của step, không gồm từ khoá. Reqnroll **bỏ qua từ khoá** khi ghép step, nên hai hàm trùng câu sẽ bị coi là trùng dù khác từ khoá.
 - Một hành động dùng ở cả `Given` và `When` thì gắn nhiều attribute lên một hàm, với câu khác nhau.
 - Biểu thức bắt đầu bằng `^` hoặc kết thúc bằng `$` được hiểu là regular expression; ngược lại là Cucumber Expression.

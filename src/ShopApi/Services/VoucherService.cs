@@ -6,13 +6,8 @@ namespace ShopApi.Services;
 public class VoucherService
 {
     private readonly JsonFileStore _store;
-    private readonly ProductCatalog _catalog;
 
-    public VoucherService(JsonFileStore store, ProductCatalog catalog)
-    {
-        _store = store;
-        _catalog = catalog;
-    }
+    public VoucherService(JsonFileStore store) => _store = store;
 
     public List<Voucher> List() => _store.Load().Vouchers;
 
@@ -41,9 +36,10 @@ public class VoucherService
     // Áp dụng thử voucher lên giỏ hàng (chưa tạo đơn, chưa trừ lượt dùng).
     public ApplyVoucherResult Apply(ApplyVoucherRequest req)
     {
-        var subtotal = req.Items.Sum(l => (_catalog.Find(l.ProductId)?.Price ?? 0) * l.Quantity);
+        var data = _store.Load();
+        var subtotal = req.Items.Sum(l => (data.Products.FirstOrDefault(p => p.Id == l.ProductId)?.Price ?? 0) * l.Quantity);
 
-        var voucher = _store.Load().Vouchers.FirstOrDefault(v => v.Code == req.Code);
+        var voucher = data.Vouchers.FirstOrDefault(v => v.Code == req.Code);
         if (voucher is null)
             return new(false, "Mã không tồn tại", subtotal, 0, subtotal);
         if (voucher.ExpiresAt < DateTime.UtcNow)

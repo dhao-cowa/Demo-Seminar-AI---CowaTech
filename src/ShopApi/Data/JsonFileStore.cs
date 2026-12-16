@@ -19,6 +19,8 @@ public class JsonFileStore
 
     public JsonFileStore(string path) => _path = path;
 
+    public bool Exists => File.Exists(_path);
+
     public ShopData Load()
     {
         lock (_lock)

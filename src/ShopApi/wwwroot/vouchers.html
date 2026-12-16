@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Thêm voucher</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/site.css">
+</head>
+<body>
+<nav id="nav"></nav>
+
+<h1>Thêm voucher</h1>
+
+<label>Mã voucher</label>
+<input id="code" class="wide">
+<label>Loại</label>
+<select id="type">
+  <option value="Percent">Giảm theo %</option>
+  <option value="Fixed">Giảm số tiền</option>
+</select>
+<label>Giá trị (% hoặc đ)</label>
+<input id="value" type="number" value="10">
+<label>Đơn tối thiểu (đ)</label>
+<input id="min" type="number" value="0">
+<label>Giảm tối đa (đ, chỉ áp dụng cho loại %, bỏ trống = không giới hạn)</label>
+<input id="max" type="number">
+<label>Số lượt dùng</label>
+<input id="qty" type="number" value="10">
+<label>Hết hạn (bỏ trống = không hết hạn)</label>
+<input id="exp" type="date">
+<p><button class="primary" type="button" onclick="create()">Thêm voucher</button> <span id="msg"></span></p>
+
+<h2>Danh sách voucher</h2>
+<table>
+  <thead><tr><th>Mã</th><th>Giảm</th><th>Điều kiện</th><th class="num">Đã dùng</th><th>Hết hạn</th></tr></thead>
+  <tbody id="list"></tbody>
+</table>
+
+<script src="/common.js"></script>
+<script>
+renderNav('/vouchers.html');
+
+async function create() {
+  try {
+    await call('/api/vouchers', 'POST', {
+      code: $('code').value,
+      type: $('type').value,
+      value: +$('value').value,
+      minOrder: +$('min').value,
+      maxDiscount: $('max').value ? +$('max').value : null,
+      quantity: +$('qty').value,
+      expiresAt: $('exp').value ? new Date($('exp').value + 'T23:59:59Z').toISOString() : null
+    });
+    setMsg('msg', 'Đã thêm', true);
+    load();
+  } catch (e) { setMsg('msg', e.message, false); }
+}
+
+async function load() {
+  const list = await call('/api/vouchers');
+  $('list').innerHTML = list.map(v => {
+    const giam = v.type === 'Percent' ? v.value + '%' : fmt(v.value);
+    const dk = [v.minOrder ? 'đơn từ ' + fmt(v.minOrder) : '', v.maxDiscount ? 'tối đa ' + fmt(v.maxDiscount) : '']
+      .filter(Boolean).join(', ');
+    return `<tr><td>${v.code}</td><td>${giam}</td><td>${dk}</td><td class="num">${v.used}/${v.quantity}</td>
+      <td>${v.expiresAt ? new Date(v.expiresAt).toLocaleDateString('vi-VN') : ''}</td></tr>`;
+  }).join('');
+}
+
+load();
+</script>
+</body>
+</html>

@@ -49,6 +49,7 @@ public class Order
 // Toàn bộ dữ liệu lưu trong một file JSON.
 public class ShopData
 {
+    public List<Product> Products { get; set; } = new();
     public List<Voucher> Vouchers { get; set; } = new();
     public List<Order> Orders { get; set; } = new();
 }

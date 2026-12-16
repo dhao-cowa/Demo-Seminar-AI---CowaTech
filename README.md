@@ -8,8 +8,9 @@ Một shop nhỏ (trang HTML + ASP.NET Core 9 Web API dùng Controller), dữ li
 
 Ba tính năng:
 
-1. **Mua hàng**: chọn sản phẩm (danh sách cố định), nhập tên khách, tạo đơn.
-2. **Tạo voucher**: mã, loại (giảm theo % hoặc giảm số tiền), giá trị, đơn tối thiểu, giảm tối đa (cho loại %), số lượt dùng, ngày hết hạn.
+1. **Mua hàng** (màn hình chính `/`): danh sách mặt hàng kèm ô số lượng, nhập tên khách, nhập mã voucher, tạo đơn.
+   Có thêm trang **Thêm hàng** (`/products.html`) để thêm mặt hàng. Lần chạy đầu tạo sẵn 4 mặt hàng mẫu.
+2. **Thêm voucher** (trang `/vouchers.html`): mã, loại (giảm theo % hoặc giảm số tiền), giá trị, đơn tối thiểu, giảm tối đa (cho loại %), số lượt dùng, ngày hết hạn.
 3. **Áp dụng voucher**: nhập mã vào giỏ hàng để xem giảm bao nhiêu, và áp dụng khi mua (mỗi lần mua trừ một lượt dùng).
 
 ## Các nhánh (đi theo thứ tự, mỗi nhánh tách từ nhánh trước)
@@ -40,3 +41,4 @@ Logic tính giảm giá bị chép ở hai nơi (`VoucherService.Apply` và `Ord
 - Mã voucher phân biệt hoa/thường; tạo trùng mã được; giá trị % > 100 được.
 - Mua hàng với mã sai thì lặng lẽ bỏ qua, không báo lỗi.
 - Đơn không có sản phẩm, số lượng ≤ 0, sản phẩm không tồn tại vẫn được chấp nhận.
+- Thêm hàng với giá âm hoặc tên trùng vẫn được chấp nhận.

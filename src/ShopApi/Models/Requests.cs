@@ -1,5 +1,7 @@
 namespace ShopApi.Models;
 
+public record CreateProductRequest(string Name, decimal Price);
+
 public record CartLine(int ProductId, int Quantity);
 
 public record CreateVoucherRequest(

@@ -6,13 +6,8 @@ namespace ShopApi.Services;
 public class OrderService
 {
     private readonly JsonFileStore _store;
-    private readonly ProductCatalog _catalog;
 
-    public OrderService(JsonFileStore store, ProductCatalog catalog)
-    {
-        _store = store;
-        _catalog = catalog;
-    }
+    public OrderService(JsonFileStore store) => _store = store;
 
     public List<Order> List() => _store.Load().Orders.OrderByDescending(o => o.CreatedAt).ToList();
 
@@ -26,9 +21,11 @@ public class OrderService
             CreatedAt = DateTime.UtcNow
         };
 
+        var data = _store.Load();
+
         foreach (var line in req.Items)
         {
-            var product = _catalog.Find(line.ProductId);
+            var product = data.Products.FirstOrDefault(p => p.Id == line.ProductId);
             if (product is null) continue;
             order.Items.Add(new OrderItem
             {
@@ -40,8 +37,6 @@ public class OrderService
         }
 
         order.Subtotal = order.Items.Sum(i => i.UnitPrice * i.Quantity);
-
-        var data = _store.Load();
 
         if (!string.IsNullOrEmpty(req.VoucherCode))
         {

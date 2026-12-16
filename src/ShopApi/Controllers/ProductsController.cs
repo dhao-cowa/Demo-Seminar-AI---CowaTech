@@ -8,10 +8,24 @@ namespace ShopApi.Controllers;
 [Route("api/products")]
 public class ProductsController : ControllerBase
 {
-    private readonly ProductCatalog _catalog;
+    private readonly ProductService _products;
 
-    public ProductsController(ProductCatalog catalog) => _catalog = catalog;
+    public ProductsController(ProductService products) => _products = products;
 
     [HttpGet]
-    public List<Product> GetAll() => _catalog.All();
+    public List<Product> GetAll() => _products.List();
+
+    [HttpPost]
+    public IActionResult Create(CreateProductRequest req)
+    {
+        try
+        {
+            var product = _products.Create(req);
+            return Created($"/api/products/{product.Id}", product);
+        }
+        catch (ArgumentException e)
+        {
+            return BadRequest(new { error = e.Message });
+        }
+    }
 }

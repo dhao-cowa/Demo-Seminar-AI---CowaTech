@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Thêm hàng</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/site.css">
+</head>
+<body>
+<nav id="nav"></nav>
+
+<h1>Thêm hàng</h1>
+
+<label>Tên mặt hàng</label>
+<input id="name" class="wide">
+<label>Giá (đ)</label>
+<input id="price" type="number" value="100000">
+<p><button class="primary" type="button" onclick="create()">Thêm</button> <span id="msg"></span></p>
+
+<h2>Danh sách mặt hàng</h2>
+<table>
+  <thead><tr><th>Mã</th><th>Tên</th><th class="num">Giá</th></tr></thead>
+  <tbody id="list"></tbody>
+</table>
+
+<script src="/common.js"></script>
+<script>
+renderNav('/products.html');
+
+async function create() {
+  try {
+    await call('/api/products', 'POST', { name: $('name').value, price: +$('price').value });
+    setMsg('msg', 'Đã thêm', true);
+    $('name').value = '';
+    load();
+  } catch (e) { setMsg('msg', e.message, false); }
+}
+
+async function load() {
+  const list = await call('/api/products');
+  $('list').innerHTML = list.map(p =>
+    `<tr><td>${p.id}</td><td>${p.name}</td><td class="num">${fmt(p.price)}</td></tr>`).join('');
+}
+
+load();
+</script>
+</body>
+</html>

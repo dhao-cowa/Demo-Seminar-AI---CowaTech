@@ -67,7 +67,29 @@ public class VoucherCreationTests : VoucherTestBase
     [InlineData(1)]
     [InlineData(10_000_000)]
     public void Giam_toi_da_trong_gioi_han_duoc_chap_nhan(int max)
-        => AssertAccepted(Req(max: max));
+        => AssertAccepted(Req(min: 10_000_000, max: max)); // min đủ lớn để không vướng luật max <= min
+
+    // ---- Giảm tối đa phải <= đơn tối thiểu, chỉ kiểm khi cả hai đều có giá trị ----
+    [Theory]
+    [InlineData(100_001)]
+    [InlineData(5_000_000)]
+    public void Giam_toi_da_lon_hon_don_toi_thieu_bi_tu_choi(int max)
+        => AssertRejected(Req(min: 100_000, max: max));
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(50_000)]
+    [InlineData(100_000)]
+    public void Giam_toi_da_nho_hon_hoac_bang_don_toi_thieu_duoc_chap_nhan(int max)
+        => AssertAccepted(Req(min: 100_000, max: max));
+
+    [Fact]
+    public void Bo_trong_don_toi_thieu_thi_khong_so_sanh_voi_giam_toi_da()
+        => AssertAccepted(Req(min: null, max: 50_000));
+
+    [Fact]
+    public void Don_toi_thieu_bang_0_van_tinh_la_co_gia_tri_khi_so_sanh()
+        => AssertRejected(Req(min: 0, max: 1)); // quy ước: chỉ null mới là "không có giá trị"
 
     // ---- Mã voucher: ít nhất 4 ký tự, chỉ gồm A-Z và 0-9 ----
     [Theory]

@@ -37,17 +37,4 @@ public abstract class VoucherTestBase : IDisposable
         decimal? max = null,
         int qty = 10,
         DateTime? exp = null) => new(code, type, value, min, max, qty, exp);
-
-    protected void AssertRejected(CreateVoucherRequest req)
-    {
-        Assert.Throws<ArgumentException>(() => Vouchers.Create(req));
-        Assert.Empty(Vouchers.List()); // bị từ chối thì không được lưu
-    }
-
-    protected void AssertAccepted(CreateVoucherRequest req)
-    {
-        var created = Vouchers.Create(req);
-        Assert.Equal(req.Code, created.Code);
-        Assert.Single(Vouchers.List());
-    }
 }

@@ -115,11 +115,20 @@ public class VoucherCreationTests : VoucherTestBase
     // ---- Hết hạn: bỏ trống hoặc phải lớn hơn thời điểm hiện tại ----
     [Fact]
     public void Het_han_o_qua_khu_bi_tu_choi()
-        => AssertRejected(Req(exp: DateTime.UtcNow.AddDays(-1)));
+        => AssertRejected(Req(exp: Now.AddDays(-1)));
 
     [Fact]
     public void Het_han_o_tuong_lai_duoc_chap_nhan()
-        => AssertAccepted(Req(exp: DateTime.UtcNow.AddDays(1)));
+        => AssertAccepted(Req(exp: Now.AddDays(1)));
+
+    // Ranh giới: "phải lớn hơn" thời điểm hiện tại, nên đúng bằng thì bị từ chối.
+    [Fact]
+    public void Het_han_dung_bang_thoi_diem_hien_tai_bi_tu_choi()
+        => AssertRejected(Req(exp: Now));
+
+    [Fact]
+    public void Het_han_sau_thoi_diem_hien_tai_1_giay_duoc_chap_nhan()
+        => AssertAccepted(Req(exp: Now.AddSeconds(1)));
 
     [Fact]
     public void Het_han_bo_trong_duoc_chap_nhan()

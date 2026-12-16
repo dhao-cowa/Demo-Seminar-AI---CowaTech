@@ -6,8 +6,13 @@ namespace ShopApi.Services;
 public class VoucherService
 {
     private readonly JsonFileStore _store;
+    private readonly TimeProvider _clock;
 
-    public VoucherService(JsonFileStore store) => _store = store;
+    public VoucherService(JsonFileStore store, TimeProvider clock)
+    {
+        _store = store;
+        _clock = clock;
+    }
 
     public List<Voucher> List() => _store.Load().Vouchers;
 

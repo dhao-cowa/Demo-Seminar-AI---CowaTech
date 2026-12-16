@@ -11,6 +11,7 @@ builder.Services.AddControllers()
 var dataFile = builder.Configuration["DataFile"]
     ?? Path.Combine(builder.Environment.ContentRootPath, "App_Data", "shop.json");
 
+builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton(new JsonFileStore(dataFile));
 builder.Services.AddScoped<ProductService>();
 builder.Services.AddScoped<VoucherService>();

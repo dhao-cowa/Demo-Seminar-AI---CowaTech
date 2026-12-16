@@ -4,17 +4,26 @@ using ShopApi.Services;
 
 namespace ShopApi.Tests;
 
+/// Đồng hồ cố định để test được đúng ranh giới thời gian.
+public sealed class FixedTimeProvider(DateTime utcNow) : TimeProvider
+{
+    public override DateTimeOffset GetUtcNow() => new(utcNow, TimeSpan.Zero);
+}
+
 /// Mỗi test class có một file dữ liệu tạm riêng, xoá khi xong.
 public abstract class VoucherTestBase : IDisposable
 {
     private readonly string _dir = Path.Combine(Path.GetTempPath(), "shopapi-tests-" + Guid.NewGuid().ToString("N"));
+
+    /// "Bây giờ" của mọi test. Cố tình đặt xa thời điểm thật để không thể khớp ngẫu nhiên.
+    protected static readonly DateTime Now = new(2030, 6, 1, 10, 0, 0, DateTimeKind.Utc);
 
     protected VoucherService Vouchers { get; }
 
     protected VoucherTestBase()
     {
         Directory.CreateDirectory(_dir);
-        Vouchers = new VoucherService(new JsonFileStore(Path.Combine(_dir, "shop.json")));
+        Vouchers = new VoucherService(new JsonFileStore(Path.Combine(_dir, "shop.json")), new FixedTimeProvider(Now));
     }
 
     public void Dispose() => Directory.Delete(_dir, recursive: true);

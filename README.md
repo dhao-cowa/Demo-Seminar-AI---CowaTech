@@ -1,0 +1,42 @@
+# Demo Seminar AI — CowaTech
+
+Project minh hoạ cho seminar "Phát triển phần mềm với AI agent: giới hạn của công cụ, vai trò của kiến thức và kỹ năng".
+
+## Bài toán
+
+Một shop nhỏ (trang HTML + .NET 9 API), dữ liệu lưu trong **một file JSON** ở backend (`src/ShopApi/App_Data/shop.json`).
+
+Ba tính năng:
+
+1. **Mua hàng**: chọn sản phẩm (danh sách cố định), nhập tên khách, tạo đơn.
+2. **Tạo voucher**: mã, loại (giảm theo % hoặc giảm số tiền), giá trị, đơn tối thiểu, giảm tối đa (cho loại %), số lượt dùng, ngày hết hạn.
+3. **Áp dụng voucher**: nhập mã vào giỏ hàng để xem giảm bao nhiêu, và áp dụng khi mua (mỗi lần mua trừ một lượt dùng).
+
+## Các nhánh (đi theo thứ tự, mỗi nhánh tách từ nhánh trước)
+
+| Nhánh | Nội dung | Ý trong seminar |
+|---|---|---|
+| `main` | Bài toán gốc, **chưa có test**, module "nông" (mọi trường `public set`, luật nằm rải ở các service) | Code viết nhanh, chưa kiểm chứng |
+| `tdd` | Thêm test theo vòng red → green → refactor | TDD là quy tắc viết code, không phải unit test |
+| `bdd-tdd` | Thêm BDD (Gherkin) cho luồng nghiệp vụ qua API, TDD cho logic hệ thống | BDD thống nhất kết quả nghiệm thu trước khi làm |
+| `bdd-tdd-sdd` | Thêm spec, ngôn ngữ chung, `CLAUDE.md`, hook feedback loop | SDD + feedback loop cho agent |
+| `deep-module` | Refactor thành module sâu (`private set`, luật nằm trong chính đối tượng) | Code dễ kiểm thử, module sâu vs nông |
+
+## Chạy
+
+```
+dotnet run --project src/ShopApi
+```
+
+Mở địa chỉ in ra ở console. Muốn đổi nơi lưu file: đặt cấu hình `DataFile`.
+
+## Điểm yếu cố ý của nhánh `main`
+
+Logic tính giảm giá bị chép ở hai nơi (`VoucherService.Apply` và `OrderService.Create`) và hai nơi kiểm tra không giống nhau.
+Đây là chất liệu cho các nhánh sau:
+
+- Mua hàng không kiểm tra hết hạn của voucher, trong khi áp dụng thử thì có.
+- Voucher giảm số tiền có thể lớn hơn tiền hàng, làm tổng đơn âm.
+- Mã voucher phân biệt hoa/thường; tạo trùng mã được; giá trị % > 100 được.
+- Mua hàng với mã sai thì lặng lẽ bỏ qua, không báo lỗi.
+- Đơn không có sản phẩm, số lượng ≤ 0, sản phẩm không tồn tại vẫn được chấp nhận.

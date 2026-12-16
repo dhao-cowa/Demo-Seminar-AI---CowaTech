@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Demo Shop</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 960px; margin: 24px auto; padding: 0 16px; color: #222; }
+  h1 { font-size: 22px; } h2 { font-size: 17px; margin: 0 0 10px; }
+  section { border: 1px solid #d4d4d4; border-radius: 8px; padding: 14px; margin-bottom: 16px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+  label { display: block; margin: 8px 0 2px; font-size: 13px; color: #555; }
+  input, select { padding: 6px; border: 1px solid #bbb; border-radius: 4px; box-sizing: border-box; }
+  button { padding: 6px 12px; border: 1px solid #888; border-radius: 4px; background: #f4f4f4; cursor: pointer; }
+  button.primary { background: #2563eb; color: #fff; border-color: #2563eb; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { border-bottom: 1px solid #e5e5e5; padding: 6px; text-align: left; }
+  td.num, th.num { text-align: right; }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .ok { color: #15803d; } .err { color: #b91c1c; }
+  .sum div { display: flex; justify-content: space-between; padding: 2px 0; }
+  .sum .total { font-weight: 700; border-top: 1px solid #ccc; margin-top: 4px; padding-top: 6px; }
+</style>
+</head>
+<body>
+<h1>Demo Shop</h1>
+
+<div class="grid">
+  <section>
+    <h2>1. Mua hàng</h2>
+    <table>
+      <thead><tr><th>Sản phẩm</th><th class="num">Giá</th><th class="num">SL</th></tr></thead>
+      <tbody id="products"></tbody>
+    </table>
+
+    <label>Tên khách</label>
+    <input id="customer" value="An">
+
+    <label>Mã voucher</label>
+    <div class="row">
+      <input id="code" placeholder="VD: GIAM10">
+      <button type="button" onclick="applyVoucher()">Áp dụng</button>
+    </div>
+    <div id="applyMsg"></div>
+
+    <div class="sum" style="margin-top:10px">
+      <div><span>Tạm tính</span><span id="subtotal">0đ</span></div>
+      <div><span>Giảm giá</span><span id="discount">0đ</span></div>
+      <div class="total"><span>Tổng</span><span id="total">0đ</span></div>
+    </div>
+    <p><button class="primary" type="button" onclick="buy()">Mua hàng</button> <span id="buyMsg"></span></p>
+  </section>
+
+  <section>
+    <h2>2. Tạo voucher</h2>
+    <label>Mã</label><input id="vCode">
+    <label>Loại</label>
+    <select id="vType"><option value="Percent">Giảm theo %</option><option value="Fixed">Giảm số tiền</option></select>
+    <label>Giá trị (% hoặc đ)</label><input id="vValue" type="number" value="10">
+    <label>Đơn tối thiểu (đ)</label><input id="vMin" type="number" value="0">
+    <label>Giảm tối đa (đ, chỉ cho %, bỏ trống = không giới hạn)</label><input id="vMax" type="number">
+    <label>Số lượt dùng</label><input id="vQty" type="number" value="10">
+    <label>Hết hạn (bỏ trống = không hết hạn)</label><input id="vExp" type="date">
+    <p><button class="primary" type="button" onclick="createVoucher()">Tạo voucher</button> <span id="vMsg"></span></p>
+
+    <h2 style="margin-top:16px">Danh sách voucher</h2>
+    <table>
+      <thead><tr><th>Mã</th><th>Giảm</th><th class="num">Dùng</th></tr></thead>
+      <tbody id="vouchers"></tbody>
+    </table>
+  </section>
+</div>
+
+<section>
+  <h2>3. Đơn đã mua</h2>
+  <table>
+    <thead><tr><th>Khách</th><th>Sản phẩm</th><th>Voucher</th><th class="num">Tạm tính</th><th class="num">Giảm</th><th class="num">Tổng</th></tr></thead>
+    <tbody id="orders"></tbody>
+  </table>
+</section>
+
+<script>
+const $ = id => document.getElementById(id);
+const fmt = n => new Intl.NumberFormat('vi-VN').format(n) + 'đ';
+let products = [];
+
+async function call(url, method = 'GET', body) {
+  const r = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: body && JSON.stringify(body) });
+  const text = await r.text();
+  if (!r.ok) throw new Error(text || r.status);
+  return text ? JSON.parse(text) : null;
+}
+
+function cart() {
+  return [...document.querySelectorAll('[data-pid]')]
+    .map(i => ({ productId: +i.dataset.pid, quantity: +i.value }))
+    .filter(l => l.quantity > 0);
+}
+
+function showTotals(s, d, t) { $('subtotal').textContent = fmt(s); $('discount').textContent = fmt(d); $('total').textContent = fmt(t); }
+
+function recalc() {
+  const s = cart().reduce((sum, l) => sum + products.find(p => p.id === l.productId).price * l.quantity, 0);
+  showTotals(s, 0, s);
+  $('applyMsg').textContent = '';
+}
+
+async function applyVoucher() {
+  try {
+    const r = await call('/api/vouchers/apply', 'POST', { code: $('code').value, items: cart() });
+    $('applyMsg').textContent = r.message;
+    $('applyMsg').className = r.valid ? 'ok' : 'err';
+    showTotals(r.subtotal, r.discount, r.total);
+  } catch (e) { $('applyMsg').textContent = e.message; $('applyMsg').className = 'err'; }
+}
+
+async function buy() {
+  try {
+    await call('/api/orders', 'POST', { customerName: $('customer').value, items: cart(), voucherCode: $('code').value || null });
+    $('buyMsg').textContent = 'Đã mua'; $('buyMsg').className = 'ok';
+    document.querySelectorAll('[data-pid]').forEach(i => i.value = 0);
+    recalc(); loadVouchers(); loadOrders();
+  } catch (e) { $('buyMsg').textContent = e.message; $('buyMsg').className = 'err'; }
+}
+
+async function createVoucher() {
+  try {
+    await call('/api/vouchers', 'POST', {
+      code: $('vCode').value, type: $('vType').value, value: +$('vValue').value,
+      minOrder: +$('vMin').value, maxDiscount: $('vMax').value ? +$('vMax').value : null,
+      quantity: +$('vQty').value, expiresAt: $('vExp').value ? new Date($('vExp').value + 'T23:59:59Z').toISOString() : null
+    });
+    $('vMsg').textContent = 'Đã tạo'; $('vMsg').className = 'ok';
+    loadVouchers();
+  } catch (e) { $('vMsg').textContent = e.message; $('vMsg').className = 'err'; }
+}
+
+async function loadVouchers() {
+  const list = await call('/api/vouchers');
+  $('vouchers').innerHTML = list.map(v => `<tr><td>${v.code}</td>
+    <td>${v.type === 'Percent' ? v.value + '%' : fmt(v.value)}${v.minOrder ? ' · từ ' + fmt(v.minOrder) : ''}</td>
+    <td class="num">${v.used}/${v.quantity}</td></tr>`).join('');
+}
+
+async function loadOrders() {
+  const list = await call('/api/orders');
+  $('orders').innerHTML = list.map(o => `<tr><td>${o.customerName}</td>
+    <td>${o.items.map(i => i.name + ' x' + i.quantity).join(', ')}</td><td>${o.voucherCode || ''}</td>
+    <td class="num">${fmt(o.subtotal)}</td><td class="num">${fmt(o.discount)}</td><td class="num">${fmt(o.total)}</td></tr>`).join('');
+}
+
+(async () => {
+  products = await call('/api/products');
+  $('products').innerHTML = products.map(p =>
+    `<tr><td>${p.name}</td><td class="num">${fmt(p.price)}</td>
+     <td class="num"><input type="number" min="0" value="0" data-pid="${p.id}" style="width:56px" oninput="recalc()"></td></tr>`).join('');
+  loadVouchers(); loadOrders();
+})();
+</script>
+</body>
+</html>

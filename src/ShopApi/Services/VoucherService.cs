@@ -1,5 +1,6 @@
 using ShopApi.Data;
 using ShopApi.Models;
+using ShopApi.Validation;
 
 namespace ShopApi.Services;
 
@@ -18,7 +19,7 @@ public class VoucherService
 
     public Voucher Create(CreateVoucherRequest req)
     {
-        VoucherRules.Validate(req, _clock.GetUtcNow().UtcDateTime);
+        DtoValidator.ValidateOrThrow(req, _clock);
 
         var voucher = new Voucher
         {

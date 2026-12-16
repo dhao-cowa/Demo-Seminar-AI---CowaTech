@@ -6,7 +6,26 @@ using ShopApi.Services;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers()
-    .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+    .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()))
+    .ConfigureApiBehaviorOptions(o =>
+    {
+        // Lỗi validate từ attribute trên DTO trả cùng định dạng { "error": "..." } như các lỗi khác.
+        o.InvalidModelStateResponseFactory = context =>
+        {
+            // JSON sai định dạng/kiểu (không phải lỗi của attribute): thông báo mặc định của framework là tiếng Anh, khó hiểu.
+            var malformed = context.ModelState.Any(kv =>
+                kv.Value!.Errors.Count > 0 &&
+                (kv.Key.StartsWith('$') || kv.Value.Errors.Any(e => e.Exception != null)));
+
+            var message = malformed
+                ? "Dữ liệu gửi lên không đúng định dạng"
+                : context.ModelState.Values
+                    .SelectMany(v => v.Errors)
+                    .Select(e => e.ErrorMessage)
+                    .FirstOrDefault(m => !string.IsNullOrWhiteSpace(m)) ?? "Dữ liệu không hợp lệ";
+            return new Microsoft.AspNetCore.Mvc.BadRequestObjectResult(new { error = message });
+        };
+    });
 
 var dataFile = builder.Configuration["DataFile"]
     ?? Path.Combine(builder.Environment.ContentRootPath, "App_Data", "shop.json");

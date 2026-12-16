@@ -146,7 +146,12 @@ Lưu ý: bộ quy tắc này khác mục "Quy tắc nghiệp vụ (đề bài)" 
 **Ví dụ.** Ba quy tắc nghiệp vụ:
 
 1. **Giới hạn mua hàng.** Mỗi hoá đơn có tối đa 4 sản phẩm, mỗi sản phẩm mua tối đa 4 cái. Mục đích là hạn chế đầu cơ khi các mặt hàng đang khan hiếm.
-2. **Công thức tính giá hoá đơn.** Tổng thanh toán = tổng tiền hàng + (10% tổng tiền chưa giảm giá) − giảm giá. Trong đó tổng tiền hàng (tức tổng tiền chưa giảm giá) = tổng của (đơn giá × số lượng) các mặt hàng trong đơn.
+2. **Công thức tính giá hoá đơn.** Tổng thanh toán = tiền hàng + thuế − giảm giá. Trong đó:
+   - Tiền hàng (tức tổng tiền chưa giảm giá) = tổng của (đơn giá × số lượng) các mặt hàng trong đơn.
+   - Thuế = 10% tổng tiền chưa giảm giá.
+   - Giảm giá: nếu là giảm theo %, tính theo % của số tiền đã áp thuế (tiền hàng + thuế).
+
+   Ví dụ: tiền hàng 1.000.000đ, thuế 100.000đ, voucher giảm 10% thì giảm 110.000đ (10% của 1.100.000đ), tổng thanh toán là 990.000đ.
 3. **Xử lý đơn khi kho không đủ hàng.** Tình huống này có hai nguyên nhân:
    - Số liệu tồn kho và phần mềm bị lệch nhau.
    - Phần mềm lỗi: lẽ ra phải từ chối đơn vì không đủ hàng nhưng lại xác nhận đã nhận.

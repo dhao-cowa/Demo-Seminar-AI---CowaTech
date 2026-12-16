@@ -162,3 +162,25 @@ Lưu ý: bộ quy tắc này khác mục "Quy tắc nghiệp vụ (đề bài)" 
 4. **Khách hàng VIP.** Khách mua liên tục trong 1 tháng, với hơn 10 hoá đơn và tổng số tiền hơn 1 tỷ đồng, được đưa vào diện theo dõi khách VIP để chăm sóc đặc biệt và có chương trình khuyến mãi.
 
 Lưu ý: bốn quy tắc này chưa có trong mục "Quy tắc nghiệp vụ (đề bài)" ở trên (hiện chưa có thuế, chưa có giới hạn 4, chưa có đánh dấu lỗi hay màn hình lỗi, và chưa quản lý khách hàng nên chưa nhận diện được khách VIP).
+
+### Vấn đề 3: SDD (nhánh `bdd-tdd-sdd`)
+
+**Vấn đề.** Agent viết code (vibe coding) không tuân thủ kiến trúc của dự án ngay từ đầu, và dev không dọn dẹp hoặc không review kỹ phần code do agent tạo ra. Vòng lặp xấu diễn ra như sau:
+
+- Agent nhìn thấy các mẫu sai đã có trong code, rồi dùng lại hoặc viết lại y hệt.
+- Agent gợi ý các phương án không hợp lý, hoặc tái sử dụng code mà không được kiểm soát.
+- Kết quả là sinh ra god class, god function; code ngày càng rối, khó đọc và khó bảo trì.
+
+**Giải pháp.** Dùng SDD: đặt ra các bản thiết kế ngắn gọn và các rule rõ ràng, làm nguồn chuẩn để agent luôn đi đúng hướng.
+
+- Các rule phải kiểm tra được, để phát hiện sai phạm; bao gồm rule bắt code bẩn và rule bắt các hàm dùng không hợp lý.
+- Có một nơi đặc tả nghiệp vụ chung (chi tiết từng tình huống đã có ở phần BDD).
+- Nơi đặc tả này cũng là chỗ dev review nhanh mức độ tuân thủ kiến trúc của agent, nắm được phần giao tiếp giữa các thành phần và có cái nhìn tổng quan.
+
+**Ví dụ.** Ba kiểu sai phạm mà rule cần chặn:
+
+1. **Validate dữ liệu đầu vào không nhất quán.** Quy ước mặc định là dữ liệu đầu vào được kiểm tra thông qua DTO (Data Transfer Object). Nếu về sau có trường hợp gọi vào bằng một hàm không đi qua DTO, hoặc nới rộng quy tắc của DTO mà không kiểm tra hết các nơi dùng bên trong, thì sửa một tính năng có thể phát sinh rất nhiều lỗi.
+2. **Truy vấn dữ liệu tuỳ ý.** Agent viết code không theo quy tắc, nên các bảng được truy vấn ở khắp nơi mà không có rào cản. Khi cần sửa một trường hoặc một điều kiện, phải sửa rất nhiều chỗ, và việc đó lại gây ra thêm lỗi. Cuối cùng không ai dám sửa.
+3. **Thiếu thống nhất giữa các thành phần.** Mỗi thành phần tự validate và tự dựng rào cản để vá lỗi của riêng mình, dẫn đến trùng lặp code và khó bảo trì.
+
+Lưu ý: nhánh `main` đã có sẵn các dấu hiệu tương tự (ví dụ logic tính giảm giá chép ở hai nơi, mỗi service tự đọc và ghi file dữ liệu), và repo hiện chưa có bộ thiết kế nào trong `.claude/feature/`. Các skill `arch-*` trong `.claude/` là công cụ để soạn thiết kế, giúp agent code theo thiết kế và rà soát sai phạm.

@@ -13,6 +13,53 @@ Ba tính năng:
 2. **Thêm voucher** (trang `/vouchers.html`): mã, loại (giảm theo % hoặc giảm số tiền), giá trị, đơn tối thiểu, giảm tối đa (cho loại %), số lượt dùng, ngày hết hạn.
 3. **Áp dụng voucher**: nhập mã vào giỏ hàng để xem giảm bao nhiêu, và áp dụng khi mua (mỗi lần mua trừ một lượt dùng).
 
+## Quy tắc nghiệp vụ (đề bài)
+
+Đây là hành vi **đúng theo đề bài**. Nhánh `main` cố ý chưa làm đúng hết (xem mục "Điểm yếu cố ý" bên dưới).
+
+**Mặt hàng**
+- Có tên (không rỗng), giá và số lượng tồn.
+- Mua hàng thì trừ tồn đúng số lượng đã mua.
+
+**Voucher** (khi tạo)
+- Mã không rỗng và không trùng với voucher khác.
+- Loại **giảm theo %**: giá trị từ 1 đến 100. Loại **giảm số tiền**: giá trị là số tiền giảm.
+- Đơn tối thiểu phải lớn hơn 0.
+- Giảm tối đa (chỉ cho loại %) là tuỳ chọn; nếu nhập thì phải lớn hơn 0; bỏ trống nghĩa là không giới hạn.
+- Số lượt dùng, và ngày hết hạn (tuỳ chọn, bỏ trống là không hết hạn).
+
+**Voucher hợp lệ để áp dụng khi cùng lúc thoả**
+1. Mã tồn tại.
+2. Chưa hết hạn.
+3. Còn lượt dùng (đã dùng < số lượt).
+4. Tạm tính của đơn ≥ đơn tối thiểu.
+
+**Cách tính tiền**
+- Tạm tính = tổng (đơn giá × số lượng) của các mặt hàng.
+- Giảm theo %: tạm tính × % ; nếu có giảm tối đa thì không vượt quá mức đó.
+- Giảm số tiền: đúng số tiền của voucher.
+- Tiền giảm không vượt quá tạm tính (tổng đơn không âm).
+- Tổng = tạm tính − tiền giảm.
+
+**Mua hàng**
+- Đơn phải có ít nhất một mặt hàng; số lượng mua > 0 và không vượt tồn.
+- Mỗi đơn dùng tối đa một voucher. Nếu nhập mã không hợp lệ thì báo lỗi, không tạo đơn.
+- Mua thành công thì trừ một lượt dùng của voucher.
+
+## API
+
+| Method | Đường dẫn | Mô tả |
+|---|---|---|
+| GET | `/api/products` | Danh sách mặt hàng (kèm tồn) |
+| POST | `/api/products` | Thêm mặt hàng `{ name, price, stock }` |
+| GET | `/api/vouchers` | Danh sách voucher |
+| POST | `/api/vouchers` | Thêm voucher `{ code, type, value, minOrder, maxDiscount, quantity, expiresAt }` |
+| POST | `/api/vouchers/apply` | Áp dụng thử voucher lên giỏ `{ code, items:[{productId, quantity}] }`, không trừ lượt |
+| GET | `/api/orders` | Danh sách đơn đã mua |
+| POST | `/api/orders` | Mua hàng `{ customerName, items:[{productId, quantity}], voucherCode }` |
+
+`type` của voucher là `Percent` hoặc `Fixed`. Lỗi dữ liệu trả về 400 kèm `{ "error": "..." }`.
+
 ## Các nhánh (đi theo thứ tự, mỗi nhánh tách từ nhánh trước)
 
 | Nhánh | Nội dung | Ý trong seminar |

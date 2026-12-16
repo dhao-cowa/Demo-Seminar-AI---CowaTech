@@ -36,5 +36,14 @@ public abstract class VoucherTestBase : IDisposable
         decimal? min = 100_000,
         decimal? max = null,
         int qty = 10,
-        DateTime? exp = null) => new(code, type, value, min, max, qty, exp);
+        DateTime? exp = null) => new()
+        {
+            Code = code,
+            Type = type,
+            Value = value,
+            MinOrder = min,
+            MaxDiscount = max,
+            Quantity = qty,
+            ExpiresAt = exp
+        };
 }

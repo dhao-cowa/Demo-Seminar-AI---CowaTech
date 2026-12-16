@@ -1,15 +1,44 @@
 namespace ShopApi.Models;
 
-public record CreateProductRequest(string Name, decimal Price, int Stock);
+// DTO đầu vào: dùng class (không phải record) để gắn được attribute validate của C# lên từng thuộc tính.
+// Thuộc tính dùng init: gán được lúc khởi tạo / binding JSON nhưng không bị sửa về sau.
 
-public record CartLine(int ProductId, int Quantity);
+public class CreateProductRequest
+{
+    public string Name { get; init; } = "";
+    public decimal Price { get; init; }
+    public int Stock { get; init; }
+}
 
-public record CreateVoucherRequest(
-    string Code, VoucherType Type, decimal Value,
-    decimal? MinOrder, decimal? MaxDiscount, int Quantity, DateTime? ExpiresAt);
+public class CartLine
+{
+    public int ProductId { get; init; }
+    public int Quantity { get; init; }
+}
 
-public record ApplyVoucherRequest(string Code, List<CartLine> Items);
+public class CreateVoucherRequest
+{
+    public string Code { get; init; } = "";
+    public VoucherType Type { get; init; }
+    public decimal Value { get; init; }
+    public decimal? MinOrder { get; init; }
+    public decimal? MaxDiscount { get; init; }
+    public int Quantity { get; init; }
+    public DateTime? ExpiresAt { get; init; }
+}
 
+public class ApplyVoucherRequest
+{
+    public string Code { get; init; } = "";
+    public List<CartLine> Items { get; init; } = new();
+}
+
+public class CreateOrderRequest
+{
+    public string CustomerName { get; init; } = "";
+    public List<CartLine> Items { get; init; } = new();
+    public string? VoucherCode { get; init; }
+}
+
+// Kết quả trả về, không cần validate nên giữ record.
 public record ApplyVoucherResult(bool Valid, string Message, decimal Subtotal, decimal Discount, decimal Total);
-
-public record CreateOrderRequest(string CustomerName, List<CartLine> Items, string? VoucherCode);

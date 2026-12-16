@@ -18,7 +18,7 @@ public class VoucherService
 
     public Voucher Create(CreateVoucherRequest req)
     {
-        VoucherRules.Validate(req, DateTime.UtcNow);
+        VoucherRules.Validate(req, _clock.GetUtcNow().UtcDateTime);
 
         var voucher = new Voucher
         {

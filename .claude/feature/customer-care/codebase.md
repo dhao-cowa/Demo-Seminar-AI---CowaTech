@@ -2,44 +2,33 @@
 
 > Cập nhật: 2026-12-17
 
+Namespace `ShopApi.Features.CustomerCare.*`, folder `src/ShopApi/Features/CustomerCare/`.
+
 ## Chia sẻ ra ngoài
 | Class / thành phần | File | Cho phép feature khác dùng |
 |---|---|---|
-| CareService.ReportError | src/ShopApi/Services/CareService.cs | order (OrdersController, endpoint report-error) |
+
+Không feature nào gọi vào customer-care. Vòng ngoài dùng: `ICustomerCareServices`, `VipCustomerView`; đăng ký `CustomerCareServices`.
 
 ## Thành phần
 
-### CareController
-- **File:** src/ShopApi/Controllers/CareController.cs
-- **Vai trò:** Endpoint màn hình chăm sóc khách hàng.
-- **Phụ thuộc:** CareService.
+### VipRules, OrderSummary, VipCustomer
+- **File:** src/ShopApi/Features/CustomerCare/Domain/VipRules.cs
+- **Vai trò:** Luật VIP tính trên dữ liệu đơn đọc được, không ghi (CARE-AD-2).
 - **Công khai:**
-  - `GET /api/care/error-orders` → `List<Order>` — đơn bị đánh dấu lỗi.
-  - `GET /api/care/vip-customers` → `IReadOnlyList<VipCustomer>` — khách VIP.
-
-### CareService
-- **File:** src/ShopApi/Services/CareService.cs
-- **Vai trò:** Đọc đơn lỗi, tính khách VIP, đánh dấu lỗi một đơn đã nhận.
-- **Phụ thuộc:** JsonFileStore (shared), VipRules, TimeProvider. Đọc và sửa trực tiếp `Order`.
-- **Công khai:**
-  - `ErrorOrders(): List<Order>` — đơn có `Status = Error`.
-  - `VipCustomers(): IReadOnlyList<VipCustomer>` — khách VIP tại thời điểm hiện tại.
-  - `ReportError(Guid orderId, string reason): Order?` — đánh dấu lỗi; null khi không tìm thấy đơn.
-
-### VipRules
-- **File:** src/ShopApi/Services/VipRules.cs
-- **Vai trò:** Luật xét khách VIP từ danh sách đơn.
-- **Phụ thuộc:** Order, OrderStatus (shared).
-- **Công khai:**
+  - `record OrderSummary(string CustomerName, decimal Total, DateTime CreatedAt, bool IsReceived)`
   - `record VipCustomer(string CustomerName, int OrderCount, decimal TotalAmount)`
   - `MinOrderCountExclusive`, `MinTotalExclusive`, `WindowDays`
-  - `Find(IEnumerable<Order> orders, DateTime now): IReadOnlyList<VipCustomer>`
+  - `Find(IEnumerable<OrderSummary> orders, DateTime now): IReadOnlyList<VipCustomer>`
 
-### Trang Chăm sóc khách hàng
-- **File:** src/ShopApi/wwwroot/care.html
-- **Vai trò:** Bảng đơn lỗi và bảng khách VIP.
-- **Phụ thuộc:** common.js, site.css (shared); `/api/care/*`.
-- **Công khai:** trang `/care.html`.
+### ICustomerCareServices / CustomerCareServices (service)
+- **File:** src/ShopApi/Features/CustomerCare/Application/CustomerCareServices.cs
+- **Vai trò:** Service của feature (API-QU-6), cài đặt `CustomerCareServices` là internal. Đơn lỗi; khách VIP tại thời điểm hiện tại (CARE-AD-1).
+- **Phụ thuộc:** IOrderServices.GetErrorOrders / GetCreatedBetween, OrderView (order); TimeProvider. Khách VIP đọc đơn trong `VipRules.WindowDays` ngày gần nhất.
+- **Công khai:**
+  - `record VipCustomerView(string CustomerName, int OrderCount, decimal TotalAmount)`
+  - `GetErrorOrders(): IReadOnlyList<OrderView>`
+  - `GetVipCustomers(): IReadOnlyList<VipCustomerView>`
 
 ### Test
 - **File:** tests/ShopApi.Tests/VipRulesTests.cs

@@ -1,5 +1,4 @@
-using ShopApi.Models;
-using ShopApi.Services;
+using ShopApi.Features.CustomerCare.Domain;
 
 namespace ShopApi.Tests;
 
@@ -14,16 +13,11 @@ public class VipRulesTests
 {
     private static readonly DateTime Now = new(2030, 6, 1, 10, 0, 0, DateTimeKind.Utc);
 
-    private static List<Order> OrdersOf(
-        string customer, int count, decimal totalEach, double daysAgo = 1, OrderStatus status = OrderStatus.Received)
-        => Enumerable.Range(0, count).Select(_ => new Order
-        {
-            Id = Guid.NewGuid(),
-            CustomerName = customer,
-            Total = totalEach,
-            CreatedAt = Now.AddDays(-daysAgo),
-            Status = status
-        }).ToList();
+    private static List<OrderSummary> OrdersOf(
+        string customer, int count, decimal totalEach, double daysAgo = 1, bool isReceived = true)
+        => Enumerable.Range(0, count)
+            .Select(_ => new OrderSummary(customer, totalEach, Now.AddDays(-daysAgo), isReceived))
+            .ToList();
 
     /* 11 hoá đơn, tổng 1,1 tỷ, trong 30 ngày thì là khách VIP, kèm số đơn và tổng tiền. */
     [Fact]
@@ -95,7 +89,7 @@ public class VipRulesTests
     {
         // Arrange
         var orders = OrdersOf("An", 10, 100_000_000)
-            .Concat(OrdersOf("An", 1, 100_000_000, status: OrderStatus.Error))
+            .Concat(OrdersOf("An", 1, 100_000_000, isReceived: false))
             .ToList();
 
         // Act

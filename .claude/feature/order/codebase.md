@@ -2,56 +2,54 @@
 
 > Cập nhật: 2026-12-17
 
+Namespace `ShopApi.Features.Orders.*`, folder `src/ShopApi/Features/Orders/`.
+
 ## Chia sẻ ra ngoài
 | Class / thành phần | File | Cho phép feature khác dùng |
 |---|---|---|
-| OrderPricing, PriceBreakdown | src/ShopApi/Services/OrderPricing.cs | voucher (VoucherService.Apply xem trước giá) |
-| CartLimitsAttribute | src/ShopApi/Validation/CartLimitsAttribute.cs | shared (gắn trên ApplyVoucherRequest, CreateOrderRequest) |
+| IOrderServices.Record; OrderRecord, OrderLineRecord | src/ShopApi/Features/Orders/Application/OrderServices.cs | checkout |
+| IOrderServices.GetErrorOrders, IOrderServices.GetCreatedBetween | src/ShopApi/Features/Orders/Application/OrderServices.cs | customer-care |
+| OrderView, OrderItemView | src/ShopApi/Features/Orders/Application/OrderContracts.cs | checkout, customer-care |
+
+Vòng ngoài dùng: `IOrderServices` (List, ReportError), `OrderView`; cổng `IOrderRepository` + `OrderData`, `OrderItemData` (cài đặt); đăng ký `OrderServices`.
 
 ## Thành phần
 
-### OrdersController
-- **File:** src/ShopApi/Controllers/OrdersController.cs
-- **Vai trò:** Endpoint đơn hàng; đổi `ArgumentException` thành 400 `{ error }`.
-- **Phụ thuộc:** OrderService; CareService (customer-care) cho endpoint báo lỗi.
+### Order (aggregate), OrderItem, OrderStatus
+- **File:** src/ShopApi/Features/Orders/Domain/Order.cs
+- **Vai trò:** Đơn hàng; trạng thái chỉ đổi qua `MarkError` (ORDER-AD-1).
+- **Phụ thuộc:** DomainException (shared).
 - **Công khai:**
-  - `GET /api/orders` → `List<Order>` — đơn mới nhất trước.
-  - `POST /api/orders` (`CreateOrderRequest`) → 201 `Order` | 400 — đặt đơn; kho không đủ hàng vẫn 201 với `status = Error`.
-  - `POST /api/orders/{id}/report-error` (`ReportOrderErrorRequest`) → 200 `Order` | 404 | 400 — kho báo lệch, đánh dấu lỗi một đơn (gọi `CareService.ReportError`).
+  - `enum OrderStatus { Received, Error }`; `record OrderItem(int ProductId, string Name, decimal UnitPrice, int Quantity)`
+  - `Id`, `CustomerName`, `Items`, `VoucherCode`, `Subtotal`, `Tax`, `Discount`, `Total`, `CreatedAt`, `Status`, `ErrorReason` — chỉ đọc.
+  - `Create(customer_name, items, voucher_code?, subtotal, tax, discount, total, created_at): Order` — tên khách trống thì ném DomainException.
+  - `Restore(...)`: Order — dựng lại từ dữ liệu đã lưu.
+  - `MarkError(string reason): void` — đơn đã lỗi hoặc lý do trống thì ném DomainException.
 
-### OrderService
-- **File:** src/ShopApi/Services/OrderService.cs
-- **Vai trò:** Đặt đơn: validate, tìm sản phẩm, kiểm tra voucher, tính giá, trừ tồn và lượt voucher hoặc đánh dấu lỗi khi thiếu hàng.
-- **Phụ thuộc:** JsonFileStore, DtoValidator (shared); VoucherEvaluator (voucher); OrderPricing; TimeProvider. Ghi trực tiếp `Product.Stock` và `Voucher.Used`.
+### IOrderServices / OrderServices (service)
+- **File:** src/ShopApi/Features/Orders/Application/OrderServices.cs
+- **Vai trò:** Service của feature (API-QU-6); cài đặt `OrderServices` là internal.
+- **Phụ thuộc:** IOrderRepository.
 - **Công khai:**
-  - `List(): List<Order>` — đơn sắp xếp mới nhất trước.
-  - `Create(CreateOrderRequest req): Order` — ném `ArgumentException` khi dữ liệu sai, voucher không dùng được hoặc sản phẩm không tồn tại.
+  - `record OrderLineRecord(ProductId, Name, UnitPrice, Quantity)`
+  - `record OrderRecord(CustomerName, Items, VoucherCode, Subtotal, Tax, Discount, Total, CreatedAt, ErrorReason)` — ErrorReason khác null thì đơn bị đánh dấu lỗi khi ghi.
+  - `List(): IReadOnlyList<OrderView>` — mới nhất trước.
+  - `ReportError(Guid order_id, string reason): OrderView?` — null khi không có đơn (ORDER-AD-3).
+  - `Record(OrderRecord record): OrderView` (ORDER-AD-2)
+  - `GetErrorOrders(): IReadOnlyList<OrderView>` — mới nhất trước (ORDER-AD-4).
+  - `GetCreatedBetween(DateTime from, DateTime to): IReadOnlyList<OrderView>` — tính cả hai đầu (ORDER-AD-4).
 
-### OrderPricing
-- **File:** src/ShopApi/Services/OrderPricing.cs
-- **Vai trò:** Tính tiền hàng, thuế, giảm giá, tổng thanh toán.
-- **Phụ thuộc:** Voucher (shared).
+### OrderView, OrderData, IOrderRepository
+- **File:** src/ShopApi/Features/Orders/Application/OrderContracts.cs
+- **Vai trò:** View trả ra ngoài; cổng lưu trữ bằng record dữ liệu (API-AD-6), feature tự đổi record ↔ aggregate (`OrderMapping`, internal).
 - **Công khai:**
-  - `record PriceBreakdown(decimal Subtotal, decimal Tax, decimal Discount, decimal Total)`
-  - `TaxRate` — thuế suất.
-  - `Calculate(decimal subtotal, Voucher? voucher): PriceBreakdown`
-
-### CartLimitsAttribute
-- **File:** src/ShopApi/Validation/CartLimitsAttribute.cs
-- **Vai trò:** Giới hạn giỏ hàng: có sản phẩm, tối đa số sản phẩm, số cái mỗi sản phẩm, không trùng dòng.
-- **Phụ thuộc:** CartLine (shared).
-- **Công khai:**
-  - `[CartLimits]`
-  - `MaxProducts`, `MaxQuantityPerProduct`
-
-### Trang Mua hàng
-- **File:** src/ShopApi/wwwroot/index.html
-- **Vai trò:** Danh sách mặt hàng, giỏ hàng, xem trước voucher, đặt đơn, danh sách đơn.
-- **Phụ thuộc:** common.js, site.css (shared); `/api/products` (product), `/api/vouchers/apply` (voucher), `/api/orders`.
-- **Công khai:** trang `/`.
+  - `record OrderItemView(ProductId, Name, UnitPrice, Quantity)`
+  - `record OrderView(Id, CustomerName, Items, VoucherCode, Subtotal, Tax, Discount, Total, CreatedAt, Status, ErrorReason)` — Status dạng chuỗi.
+  - `record OrderItemData(ProductId, Name, UnitPrice, Quantity)`; `record OrderData(...)` — cùng các trường như OrderView, Status dạng chuỗi.
+  - `IOrderRepository`: `GetAll(): IReadOnlyList<OrderData>`, `Find(Guid): OrderData?`, `Add(OrderData)`, `Update(OrderData)`
 
 ### Test
-- **File:** tests/ShopApi.Tests/OrderPricingTests.cs, tests/ShopApi.Tests/CartLimitsTests.cs
-- **Vai trò:** TDD cho cách tính giá và giới hạn giỏ hàng (kể cả tên khách bắt buộc).
+- **File:** tests/ShopApi.Tests/OrderTests.cs
+- **Vai trò:** TDD cho tên khách bắt buộc khi tạo Order.
 
 ## Lệch thiết kế

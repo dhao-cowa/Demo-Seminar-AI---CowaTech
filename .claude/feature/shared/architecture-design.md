@@ -1,26 +1,18 @@
 # Kiến trúc: shared
 
 > Trạng thái: NHÁP
-> Mô tả: Hạ tầng dùng chung cho mọi feature: khởi động app và đăng ký DI, lưu toàn bộ dữ liệu vào một file JSON, entity và DTO, validate DTO bằng attribute, tiện ích giao diện. Không chứa nghiệp vụ.
+> Mô tả: Shared kernel dùng chung cho Domain / Application của mọi feature: `DomainException`. Không chứa nghiệp vụ, không chứa code vòng ngoài.
 > Mã: SHARED
 
 ## Phạm vi
-- src/ShopApi/Program.cs
-- src/ShopApi/Data/JsonFileStore.cs
-- src/ShopApi/Models/Models.cs
-- src/ShopApi/Models/Requests.cs
-- src/ShopApi/Validation/DtoValidator.cs
-- src/ShopApi/Validation/FutureDateAttribute.cs
-- src/ShopApi/Validation/NotGreaterThanAttribute.cs
-- src/ShopApi/wwwroot/common.js
-- src/ShopApi/wwwroot/site.css
+- src/ShopApi/Shared/**
 
 ## Kiến trúc
-<thành phần, trách nhiệm, cách giao tiếp>
-- [SHARED-AD-1] <luật kiến trúc>
+- [SHARED-AD-1] shared chỉ chứa thứ dùng chung cho vòng trong, không có nghiệp vụ: `DomainException`.
+- [SHARED-AD-2] shared không tham chiếu feature nào và không tham chiếu vòng ngoài.
+- [SHARED-AD-3] Entity nằm trong Domain của feature sở hữu; DTO HTTP, lưu trữ, khởi động app nằm ở vòng ngoài (REPO-AD-1…4), không ở shared.
 
 ## Quy ước code
 - [SHARED-QU-1] <quy ước, giới hạn ghi thẳng trong dòng>
 
 ## Chờ chốt
-- [ ] Q1. `Models.cs` và `Requests.cs` chứa entity / DTO của mọi feature, tạm xếp vào shared. Có tách từng entity / DTO về feature sở hữu không? — ảnh hưởng: Models.cs, Requests.cs, mọi feature

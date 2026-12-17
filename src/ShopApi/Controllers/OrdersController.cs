@@ -1,39 +1,23 @@
+using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
-using ShopApi.Models;
-using ShopApi.Services;
+using ShopApi.Features.Orders.Application;
+using ShopApi.Shared;
 
 namespace ShopApi.Controllers;
 
+public sealed class ReportOrderErrorRequest
+{
+    [Required(ErrorMessage = "Thiếu lý do báo lỗi")]
+    public string Reason { get; init; } = "";
+}
+
+/// Đặt đơn (POST /api/orders) gọi use case của checkout, xem CheckoutController.
 [ApiController]
 [Route("api/orders")]
-public class OrdersController : ControllerBase
+public sealed class OrdersController(IOrderServices orders) : ControllerBase
 {
-    private readonly OrderService _orders;
-    private readonly CareService _care;
-
-    public OrdersController(OrderService orders, CareService care)
-    {
-        _orders = orders;
-        _care = care;
-    }
-
     [HttpGet]
-    public List<Order> GetAll() => _orders.List();
-
-    /// Đặt đơn. Kho không đủ hàng vẫn trả 201 nhưng đơn có status "Error" (chờ chăm sóc khách hàng liên hệ).
-    [HttpPost]
-    public IActionResult Create(CreateOrderRequest req)
-    {
-        try
-        {
-            var order = _orders.Create(req);
-            return Created($"/api/orders/{order.Id}", order);
-        }
-        catch (ArgumentException e)
-        {
-            return BadRequest(new { error = e.Message });
-        }
-    }
+    public IReadOnlyList<OrderView> GetAll() => orders.List();
 
     /// Đánh dấu lỗi một đơn đã nhận, ví dụ kho báo số liệu thực tế lệch với phần mềm.
     [HttpPost("{id:guid}/report-error")]
@@ -41,12 +25,19 @@ public class OrdersController : ControllerBase
     {
         try
         {
-            var order = _care.ReportError(id, req.Reason);
-            return order is null ? NotFound(new { error = "Không tìm thấy đơn" }) : Ok(order);
+            var order = orders.ReportError(id, req.Reason);
+            if (order is null)
+            {
+                var not_found = new { error = "Không tìm thấy đơn" };
+                return NotFound(not_found);
+            }
+
+            return Ok(order);
         }
-        catch (ArgumentException e)
+        catch (DomainException exception)
         {
-            return BadRequest(new { error = e.Message });
+            var error = new { error = exception.Message };
+            return BadRequest(error);
         }
     }
 }

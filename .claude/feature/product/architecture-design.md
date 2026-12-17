@@ -6,16 +6,13 @@
 > Kế thừa: api-module
 
 ## Phạm vi
-- src/ShopApi/Controllers/ProductsController.cs
-- src/ShopApi/Services/ProductService.cs
-- src/ShopApi/wwwroot/products.html
+- src/ShopApi/Features/Products/**
 
 ## Kiến trúc
-<chỉ ghi phần bổ sung / ghi đè so với api-module (nêu mã bị đè)>
-- [PRODUCT-AD-1] <luật kiến trúc>
+- [PRODUCT-AD-1] Aggregate Product giữ tồn kho; trừ tồn qua method của Product, không cho tồn âm.
+- [PRODUCT-AD-2] `IProductServices` cho checkout đọc giá + tồn (`GetStock`) và trừ tồn (`DeductStock`).
 
 ## Quy ước code
 - [PRODUCT-QU-1] <quy ước, giới hạn ghi thẳng trong dòng>
 
 ## Chờ chốt
-- [ ] Q1. <câu hỏi> — ảnh hưởng: <mã luật / thành phần>

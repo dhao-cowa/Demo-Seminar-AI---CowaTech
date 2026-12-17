@@ -1,22 +1,28 @@
-using ShopApi.Models;
-using ShopApi.Services;
+using ShopApi.Features.Vouchers.Application;
 
 namespace ShopApi.Tests;
 
 /*
  * Một voucher dùng được cho đơn hàng khi cùng lúc thoả:
  * mã tồn tại, chưa hết hạn, còn lượt dùng, và tiền hàng (chưa thuế) đạt đơn tối thiểu.
+ * Kiểm qua IVoucherServices.CheckUsable (nơi checkout gọi), luật nằm trong aggregate Voucher.
  */
 public class VoucherEvaluatorTests
 {
     private static readonly DateTime Now = new(2030, 6, 1, 10, 0, 0, DateTimeKind.Utc);
 
-    private static Voucher ValidVoucher(
-        int quantity = 5, int used = 0, decimal minOrder = 0, DateTime? expiresAt = null) => new()
+    /* Dữ liệu đã lưu của voucher GIAM10 (giảm 10%); mỗi test chỉ đổi đúng trường nó quan tâm. */
+    private static VoucherData ValidVoucher(
+        int quantity = 5, int used = 0, decimal minOrder = 0, DateTime? expiresAt = null)
+        => new("GIAM10", "Percent", 10, minOrder, null, quantity, used, expiresAt);
+
+    /* Kiểm mã GIAM10 cho đơn có tiền hàng 1.000.000đ; voucher null nghĩa là chưa có mã đó. */
+    private static VoucherUsability Check(VoucherData? voucher)
     {
-        Code = "GIAM10", Type = VoucherType.Percent, Value = 10,
-        Quantity = quantity, Used = used, MinOrder = minOrder, ExpiresAt = expiresAt
-    };
+        var repository = voucher is null ? new InMemoryVoucherRepository() : new InMemoryVoucherRepository(voucher);
+        IVoucherServices services = new VoucherServices(repository, new FixedTimeProvider(Now));
+        return services.CheckUsable("GIAM10", 1_000_000, Now);
+    }
 
     /* Voucher đủ mọi điều kiện thì dùng được. */
     [Fact]
@@ -26,10 +32,10 @@ public class VoucherEvaluatorTests
         var voucher = ValidVoucher();
 
         // Act
-        var result = VoucherEvaluator.Check(voucher, 1_000_000, Now);
+        var result = Check(voucher);
 
         // Assert
-        Assert.True(result.IsValid);
+        Assert.True(result.IsUsable);
     }
 
     /* Mã không tồn tại (voucher là null) thì không dùng được. */
@@ -39,10 +45,10 @@ public class VoucherEvaluatorTests
         // Arrange: không có voucher
 
         // Act
-        var result = VoucherEvaluator.Check(null, 1_000_000, Now);
+        var result = Check(null);
 
         // Assert
-        Assert.False(result.IsValid);
+        Assert.False(result.IsUsable);
         Assert.Contains("không tồn tại", result.Message, StringComparison.OrdinalIgnoreCase);
     }
 
@@ -56,10 +62,10 @@ public class VoucherEvaluatorTests
         var voucher = ValidVoucher(expiresAt: Now.AddSeconds(secondsFromNow));
 
         // Act
-        var result = VoucherEvaluator.Check(voucher, 1_000_000, Now);
+        var result = Check(voucher);
 
         // Assert
-        Assert.False(result.IsValid);
+        Assert.False(result.IsUsable);
         Assert.Contains("hết hạn", result.Message, StringComparison.OrdinalIgnoreCase);
     }
 
@@ -74,10 +80,10 @@ public class VoucherEvaluatorTests
         var voucher = ValidVoucher(expiresAt: expiresAt);
 
         // Act
-        var result = VoucherEvaluator.Check(voucher, 1_000_000, Now);
+        var result = Check(voucher);
 
         // Assert
-        Assert.True(result.IsValid);
+        Assert.True(result.IsUsable);
     }
 
     /* Đã dùng bằng hoặc hơn số lượt cho phép thì hết lượt. */
@@ -90,10 +96,10 @@ public class VoucherEvaluatorTests
         var voucher = ValidVoucher(quantity: quantity, used: used);
 
         // Act
-        var result = VoucherEvaluator.Check(voucher, 1_000_000, Now);
+        var result = Check(voucher);
 
         // Assert
-        Assert.False(result.IsValid);
+        Assert.False(result.IsUsable);
         Assert.Contains("hết lượt", result.Message, StringComparison.OrdinalIgnoreCase);
     }
 
@@ -105,10 +111,10 @@ public class VoucherEvaluatorTests
         var voucher = ValidVoucher(quantity: 5, used: 4);
 
         // Act
-        var result = VoucherEvaluator.Check(voucher, 1_000_000, Now);
+        var result = Check(voucher);
 
         // Assert
-        Assert.True(result.IsValid);
+        Assert.True(result.IsUsable);
     }
 
     /* Tiền hàng (chưa thuế) nhỏ hơn đơn tối thiểu thì không dùng được. */
@@ -119,10 +125,10 @@ public class VoucherEvaluatorTests
         var voucher = ValidVoucher(minOrder: 1_050_000);
 
         // Act
-        var result = VoucherEvaluator.Check(voucher, 1_000_000, Now);
+        var result = Check(voucher);
 
         // Assert
-        Assert.False(result.IsValid);
+        Assert.False(result.IsUsable);
         Assert.Contains("Đơn tối thiểu", result.Message, StringComparison.OrdinalIgnoreCase);
     }
 
@@ -134,9 +140,9 @@ public class VoucherEvaluatorTests
         var voucher = ValidVoucher(minOrder: 1_000_000);
 
         // Act
-        var result = VoucherEvaluator.Check(voucher, 1_000_000, Now);
+        var result = Check(voucher);
 
         // Assert
-        Assert.True(result.IsValid);
+        Assert.True(result.IsUsable);
     }
 }

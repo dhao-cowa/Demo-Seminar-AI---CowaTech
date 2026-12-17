@@ -1,4 +1,5 @@
-using ShopApi.Models;
+using ShopApi.Features.Vouchers.Domain;
+using ShopApi.Shared;
 
 namespace ShopApi.Tests;
 
@@ -6,7 +7,7 @@ namespace ShopApi.Tests;
  * Quy ước viết test: Arrange - Act - Assert.
  *   Arrange: dựng dữ liệu đầu vào (Req(...) chỉ đổi đúng trường test quan tâm, còn lại là giá trị hợp lệ).
  *   Act:     gọi đúng một hành động cần kiểm; lỗi được bắt lại bằng Record.Exception để không lẫn với Assert.
- *   Assert:  kiểm kết quả. Bị từ chối thì phải ném ArgumentException và không được lưu.
+ *   Assert:  kiểm kết quả. Bị từ chối thì phải ném DomainException và không được lưu.
  * Giá trị của từng ca truyền bằng [InlineData], thêm ca mới chỉ cần thêm một dòng.
  * Tên test theo dạng: Create_<điều kiện>_<kết quả mong đợi>.
  */
@@ -40,7 +41,7 @@ public class VoucherCreationTests : VoucherTestBase
         var error = Record.Exception(() => Vouchers.Create(request));
 
         // Assert
-        Assert.IsType<ArgumentException>(error);
+        Assert.IsType<DomainException>(error);
         Assert.Empty(Vouchers.List());
     }
 
@@ -63,7 +64,7 @@ public class VoucherCreationTests : VoucherTestBase
         var error = Record.Exception(() => Vouchers.Create(request));
 
         // Assert
-        Assert.IsType<ArgumentException>(error);
+        Assert.IsType<DomainException>(error);
         Assert.Empty(Vouchers.List());
     }
 
@@ -102,7 +103,7 @@ public class VoucherCreationTests : VoucherTestBase
         var error = Record.Exception(() => Vouchers.Create(request));
 
         // Assert
-        Assert.IsType<ArgumentException>(error);
+        Assert.IsType<DomainException>(error);
         Assert.Empty(Vouchers.List());
     }
 
@@ -141,7 +142,7 @@ public class VoucherCreationTests : VoucherTestBase
         var error = Record.Exception(() => Vouchers.Create(request));
 
         // Assert
-        Assert.IsType<ArgumentException>(error);
+        Assert.IsType<DomainException>(error);
         Assert.Empty(Vouchers.List());
     }
 
@@ -179,7 +180,7 @@ public class VoucherCreationTests : VoucherTestBase
         var error = Record.Exception(() => Vouchers.Create(request));
 
         // Assert
-        Assert.IsType<ArgumentException>(error);
+        Assert.IsType<DomainException>(error);
         Assert.Empty(Vouchers.List());
     }
 
@@ -218,7 +219,7 @@ public class VoucherCreationTests : VoucherTestBase
         var error = Record.Exception(() => Vouchers.Create(request));
 
         // Assert
-        Assert.IsType<ArgumentException>(error);
+        Assert.IsType<DomainException>(error);
         Assert.Empty(Vouchers.List());
     }
 
@@ -271,7 +272,7 @@ public class VoucherCreationTests : VoucherTestBase
         var error = Record.Exception(() => Vouchers.Create(request));
 
         // Assert
-        Assert.IsType<ArgumentException>(error);
+        Assert.IsType<DomainException>(error);
         Assert.Empty(Vouchers.List());
     }
 
@@ -286,7 +287,7 @@ public class VoucherCreationTests : VoucherTestBase
         var error = Record.Exception(() => Vouchers.Create(request));
 
         // Assert
-        Assert.IsType<ArgumentException>(error);
+        Assert.IsType<DomainException>(error);
         Assert.Empty(Vouchers.List());
     }
 
@@ -337,7 +338,7 @@ public class VoucherCreationTests : VoucherTestBase
         var error = Record.Exception(() => Vouchers.Create(request));
 
         // Assert
-        Assert.IsType<ArgumentException>(error);
+        Assert.IsType<DomainException>(error);
         Assert.Empty(Vouchers.List());
     }
 
@@ -388,7 +389,7 @@ public class VoucherCreationTests : VoucherTestBase
         var error = Record.Exception(() => Vouchers.Create(request));
 
         // Assert
-        Assert.IsType<ArgumentException>(error);
+        Assert.IsType<DomainException>(error);
         Assert.Empty(Vouchers.List());
     }
 
@@ -407,7 +408,7 @@ public class VoucherCreationTests : VoucherTestBase
         var error = Record.Exception(() => Vouchers.Create(request));
 
         // Assert
-        Assert.IsType<ArgumentException>(error);
+        Assert.IsType<DomainException>(error);
         Assert.Empty(Vouchers.List());
     }
 
@@ -440,7 +441,7 @@ public class VoucherCreationTests : VoucherTestBase
         var error = Record.Exception(() => Vouchers.Create(request));
 
         // Assert
-        Assert.IsType<ArgumentException>(error);
+        Assert.IsType<DomainException>(error);
         Assert.Empty(Vouchers.List());
     }
 

@@ -9,7 +9,7 @@ namespace ShopApi.Behavior.Support;
 
 /*
  * Điều khiển ứng dụng thật qua HTTP cho mỗi tình huống BDD.
- * Mỗi tình huống có: một file dữ liệu tạm riêng (không đụng App_Data/shop.json của repo) và một đồng hồ giả.
+ * Mỗi tình huống có: một file dữ liệu tạm riêng (không đụng Database/shop.json của repo) và một đồng hồ giả.
  * Reqnroll tự tạo đối tượng này cho mỗi tình huống và Dispose khi tình huống kết thúc.
  */
 public sealed class ShopDriver : IDisposable

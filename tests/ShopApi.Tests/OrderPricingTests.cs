@@ -1,5 +1,4 @@
-using ShopApi.Models;
-using ShopApi.Services;
+using ShopApi.Features.Checkout.Domain;
 
 namespace ShopApi.Tests;
 
@@ -12,15 +11,10 @@ namespace ShopApi.Tests;
  */
 public class OrderPricingTests
 {
-    private static Voucher PercentVoucher(decimal percent, decimal? maxDiscount = null) => new()
-    {
-        Code = "TEST", Type = VoucherType.Percent, Value = percent, MaxDiscount = maxDiscount, Quantity = 10
-    };
+    private static VoucherDiscount PercentVoucher(decimal percent, decimal? maxDiscount = null)
+        => new(DiscountType.Percent, percent, maxDiscount);
 
-    private static Voucher FixedVoucher(decimal amount) => new()
-    {
-        Code = "TEST", Type = VoucherType.Fixed, Value = amount, Quantity = 10
-    };
+    private static VoucherDiscount FixedVoucher(decimal amount) => new(DiscountType.Fixed, amount, null);
 
     /* Không dùng voucher: chỉ cộng thuế 10%, thuế lẻ làm tròn đến đồng (0,5 làm tròn lên). */
     [Theory]
@@ -35,7 +29,7 @@ public class OrderPricingTests
         // Arrange: không có voucher
 
         // Act
-        var price = OrderPricing.Calculate(subtotal, null);
+        var price = Pricing.Calculate(subtotal, null);
 
         // Assert
         Assert.Equal(subtotal, price.Subtotal);
@@ -59,7 +53,7 @@ public class OrderPricingTests
         var voucher = PercentVoucher(percent, maxDiscount);
 
         // Act
-        var price = OrderPricing.Calculate(subtotal, voucher);
+        var price = Pricing.Calculate(subtotal, voucher);
 
         // Assert
         Assert.Equal(expectedDiscount, price.Discount);
@@ -79,7 +73,7 @@ public class OrderPricingTests
         var voucher = FixedVoucher(amount);
 
         // Act
-        var price = OrderPricing.Calculate(subtotal, voucher);
+        var price = Pricing.Calculate(subtotal, voucher);
 
         // Assert
         Assert.Equal(expectedDiscount, price.Discount);
@@ -97,7 +91,7 @@ public class OrderPricingTests
         var voucher = PercentVoucher(percent);
 
         // Act
-        var price = OrderPricing.Calculate(subtotal, voucher);
+        var price = Pricing.Calculate(subtotal, voucher);
 
         // Assert
         Assert.Equal(price.Subtotal + price.Tax - price.Discount, price.Total);

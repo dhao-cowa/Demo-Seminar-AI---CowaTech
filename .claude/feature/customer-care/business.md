@@ -4,7 +4,6 @@
 
 ## Nguyên tắc
 - Đơn bị đánh dấu lỗi (thiếu hàng lúc đặt hoặc kho báo lệch sau đó) hiện trên màn hình chăm sóc khách hàng để bộ phận này liên hệ riêng với khách.
-- Kho báo số liệu thực tế lệch thì một đơn đã nhận có thể bị đánh dấu lỗi.
 - Khách mua nhiều hoá đơn với tổng tiền lớn trong khoảng thời gian gần đây được theo dõi là khách VIP; ngưỡng cụ thể nằm trong BDD.
 - Danh sách VIP cho biết số đơn và tổng tiền của từng khách, xếp theo tổng tiền giảm dần.
 - Chỉ đơn được nhận mới tính vào VIP; khách được nhận diện theo tên.

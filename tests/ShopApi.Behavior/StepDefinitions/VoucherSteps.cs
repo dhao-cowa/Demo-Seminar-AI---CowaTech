@@ -25,7 +25,7 @@ public sealed class VoucherSteps(ShopDriver shop)
 
     [Then("kết quả xem trước là hợp lệ")]
     public void ThenPreviewIsValid() =>
-        Assert.True(shop.LastJson().GetProperty("valid").GetBoolean(), $"Xem trước không hợp lệ: {shop.LastBody}");
+        Assert.True(shop.LastJson().GetProperty("isValid").GetBoolean(), $"Xem trước không hợp lệ: {shop.LastBody}");
 
     [Then("voucher {string} đã dùng {int} lượt")]
     public async Task ThenVoucherUsed(string voucherCode, int expectedUsed)

@@ -1,0 +1,10 @@
+root = true
+
+[*.cs]
+# SHOP002: đối số không được xử lý dữ liệu tại chỗ (gọi hàm, new, phép tính...) — build lỗi.
+dotnet_diagnostic.SHOP002.severity = error
+# SHOP003–SHOP006: đặt tên — tên ≥ 2 ký tự, biến / tham số snake_case, tên hàm PascalCase, bool có tiền tố.
+dotnet_diagnostic.SHOP003.severity = error
+dotnet_diagnostic.SHOP004.severity = error
+dotnet_diagnostic.SHOP005.severity = error
+dotnet_diagnostic.SHOP006.severity = error

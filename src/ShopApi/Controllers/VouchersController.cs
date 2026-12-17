@@ -1,45 +1,49 @@
+using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
-using ShopApi.Models;
-using ShopApi.Services;
+using ShopApi.Features.Vouchers.Application;
+using ShopApi.Features.Vouchers.Domain;
+using ShopApi.Shared;
 
 namespace ShopApi.Controllers;
 
+/// Chỉ kiểm bắt buộc; luật nghiệp vụ nằm trong aggregate Voucher.
+public sealed class CreateVoucherRequest
+{
+    [Required(ErrorMessage = "Thiếu mã voucher")]
+    public string Code { get; init; } = "";
+
+    /// "Percent" hoặc "Fixed".
+    [Required(ErrorMessage = "Thiếu loại voucher")]
+    public string Type { get; init; } = "";
+
+    public decimal Value { get; init; }
+    public decimal? MinOrder { get; init; }
+    public decimal? MaxDiscount { get; init; }
+    public int Quantity { get; init; }
+    public DateTime? ExpiresAt { get; init; }
+}
+
 [ApiController]
 [Route("api/vouchers")]
-public class VouchersController : ControllerBase
+public sealed class VouchersController(IVoucherServices vouchers) : ControllerBase
 {
-    private readonly VoucherService _vouchers;
-
-    public VouchersController(VoucherService vouchers) => _vouchers = vouchers;
-
     [HttpGet]
-    public List<Voucher> GetAll() => _vouchers.List();
+    public IReadOnlyList<VoucherView> GetAll() => vouchers.List();
 
     [HttpPost]
     public IActionResult Create(CreateVoucherRequest req)
     {
         try
         {
-            var voucher = _vouchers.Create(req);
-            return Created($"/api/vouchers/{voucher.Code}", voucher);
+            var voucher = vouchers.Create(
+                req.Code, req.Type, req.Value, req.MinOrder, req.MaxDiscount, req.Quantity, req.ExpiresAt);
+            var location = $"/api/vouchers/{voucher.Code}";
+            return Created(location, voucher);
         }
-        catch (ArgumentException e)
+        catch (DomainException exception)
         {
-            return BadRequest(new { error = e.Message });
-        }
-    }
-
-    // Áp dụng thử voucher lên giỏ hàng, chưa tạo đơn, chưa trừ lượt dùng.
-    [HttpPost("apply")]
-    public IActionResult Apply(ApplyVoucherRequest req)
-    {
-        try
-        {
-            return Ok(_vouchers.Apply(req));
-        }
-        catch (ArgumentException e)
-        {
-            return BadRequest(new { error = e.Message });
+            var error = new { error = exception.Message };
+            return BadRequest(error);
         }
     }
 }

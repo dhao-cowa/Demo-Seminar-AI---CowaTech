@@ -88,7 +88,7 @@ function recalc() {
 async function applyVoucher() {
   try {
     const r = await call('/api/vouchers/apply', 'POST', { code: $('code').value, items: cart() });
-    setMsg('applyMsg', r.message, r.valid);
+    setMsg('applyMsg', r.message, r.isValid);
     showTotals(r.subtotal, r.tax, r.discount, r.total);
   } catch (e) { setMsg('applyMsg', e.message, false); }
 }

@@ -1,25 +1,21 @@
 # Kiến trúc: order
 
 > Trạng thái: NHÁP
-> Mô tả: Đơn hàng: đặt đơn (có hoặc không có voucher), giới hạn giỏ hàng, tính giá hoá đơn (tiền hàng, thuế, giảm giá, tổng thanh toán), đánh dấu lỗi khi kho không đủ hàng.
+> Mô tả: Đơn hàng: aggregate Order (trạng thái được nhận / bị đánh dấu lỗi), ghi đơn theo kết quả checkout đưa sang, danh sách đơn, đánh dấu lỗi một đơn đã nhận khi kho báo lệch. Đặt đơn và tính giá thuộc checkout.
 > Mã: ORDER
 > Kế thừa: api-module
 
 ## Phạm vi
-- src/ShopApi/Controllers/OrdersController.cs
-- src/ShopApi/Services/OrderService.cs
-- src/ShopApi/Services/OrderPricing.cs
-- src/ShopApi/Validation/CartLimitsAttribute.cs
-- src/ShopApi/wwwroot/index.html
-- tests/ShopApi.Tests/OrderPricingTests.cs
-- tests/ShopApi.Tests/CartLimitsTests.cs
+- src/ShopApi/Features/Orders/**
+- tests/ShopApi.Tests/OrderTests.cs
 
 ## Kiến trúc
-<chỉ ghi phần bổ sung / ghi đè so với api-module (nêu mã bị đè)>
-- [ORDER-AD-1] <luật kiến trúc>
+- [ORDER-AD-1] Aggregate Order: tạo đơn, đánh dấu lỗi (thiếu hàng lúc đặt hoặc kho báo lệch) qua method của Order.
+- [ORDER-AD-2] `IOrderServices.Record` cho checkout: tạo Order đã nhận hoặc đã đánh dấu lỗi từ kết quả checkout đưa sang.
+- [ORDER-AD-3] Đánh dấu lỗi một đơn đã nhận khi kho báo lệch là use case `IOrderServices.ReportError`; vòng ngoài giữ endpoint `POST /api/orders/{id}/report-error`.
+- [ORDER-AD-4] `IOrderServices` cho customer-care đọc đơn: đơn lỗi (`GetErrorOrders`), đơn trong khoảng thời gian (`GetCreatedBetween`).
 
 ## Quy ước code
 - [ORDER-QU-1] <quy ước, giới hạn ghi thẳng trong dòng>
 
 ## Chờ chốt
-- [ ] Q1. <câu hỏi> — ảnh hưởng: <mã luật / thành phần>

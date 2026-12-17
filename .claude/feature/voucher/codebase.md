@@ -2,67 +2,53 @@
 
 > Cập nhật: 2026-12-17
 
+Namespace `ShopApi.Features.Vouchers.*`, folder `src/ShopApi/Features/Vouchers/`.
+
 ## Chia sẻ ra ngoài
 | Class / thành phần | File | Cho phép feature khác dùng |
 |---|---|---|
-| VoucherEvaluator | src/ShopApi/Services/VoucherEvaluator.cs | order (OrderService gọi khi đặt đơn) |
-| VoucherLimits | src/ShopApi/Validation/VoucherLimits.cs | shared (Requests.cs dùng hằng số) |
-| VoucherValueByTypeAttribute | src/ShopApi/Validation/VoucherValueByTypeAttribute.cs | shared (gắn trên CreateVoucherRequest) |
+| IVoucherServices.CheckUsable, IVoucherServices.Redeem; VoucherUsability, VoucherTerms, DiscountKind | src/ShopApi/Features/Vouchers/Application/VoucherServices.cs | checkout |
 
-Ghi chú: `OrderService` (order) đang tự tăng `Voucher.Used` qua `JsonFileStore`.
+Vòng ngoài dùng: `IVoucherServices` (List, Create), `VoucherView`; cổng `IVoucherRepository` + `VoucherData` (cài đặt); đăng ký `VoucherServices`.
 
 ## Thành phần
 
-### VouchersController
-- **File:** src/ShopApi/Controllers/VouchersController.cs
-- **Vai trò:** Endpoint voucher; đổi `ArgumentException` thành 400 `{ error }`.
-- **Phụ thuộc:** VoucherService.
+### Voucher (aggregate), VoucherType, VoucherLimits, VoucherUsabilityCheck
+- **File:** src/ShopApi/Features/Vouchers/Domain/Voucher.cs
+- **Vai trò:** Luật tạo (mã, loại, giá trị theo loại, đơn tối thiểu, giảm tối đa, lượt, hết hạn) và luật dùng (hạn, lượt, đơn tối thiểu); trừ lượt (VOUCHER-AD-1).
+- **Phụ thuộc:** DomainException (shared).
 - **Công khai:**
-  - `GET /api/vouchers` → `List<Voucher>` — danh sách voucher.
-  - `POST /api/vouchers` (`CreateVoucherRequest`) → 201 `Voucher` | 400 — tạo voucher.
-  - `POST /api/vouchers/apply` (`ApplyVoucherRequest`) → 200 `ApplyVoucherResult` | 400 — xem trước voucher, không trừ lượt.
+  - `enum VoucherType { Percent, Fixed }`; `VoucherLimits` — hằng số giới hạn khi tạo.
+  - `Code`, `Type`, `Value`, `MinOrder`, `MaxDiscount`, `Quantity`, `Used`, `ExpiresAt` — chỉ đọc.
+  - `Create(code, string type_name, value, min_order?, max_discount?, quantity, expires_at?, DateTime now): Voucher` — type_name là "Percent" hoặc "Fixed"; sai luật tạo (kể cả loại) thì ném DomainException; đơn tối thiểu bỏ trống lưu là 0.
+  - `Restore(code, type, value, min_order, max_discount?, quantity, used, expires_at?): Voucher`
+  - `CheckUsable(decimal subtotal, DateTime now): VoucherUsabilityCheck` — `record VoucherUsabilityCheck(bool IsUsable, string Message)`.
+  - `Redeem(): void` — trừ một lượt; hết lượt thì ném DomainException.
 
-### VoucherService
-- **File:** src/ShopApi/Services/VoucherService.cs
-- **Vai trò:** Tạo, liệt kê và xem trước voucher.
-- **Phụ thuộc:** JsonFileStore, DtoValidator (shared); OrderPricing (order); VoucherEvaluator; TimeProvider.
+### IVoucherServices / VoucherServices (service)
+- **File:** src/ShopApi/Features/Vouchers/Application/VoucherServices.cs
+- **Vai trò:** Service của feature (API-QU-6); cài đặt `VoucherServices` là internal. Voucher không tính giá (VOUCHER-AD-2).
+- **Phụ thuộc:** IVoucherRepository, DomainException (shared), TimeProvider.
 - **Công khai:**
-  - `List(): List<Voucher>` — mọi voucher.
-  - `Create(CreateVoucherRequest req): Voucher` — validate DTO rồi lưu; ném `ArgumentException` khi dữ liệu sai.
-  - `Apply(ApplyVoucherRequest req): ApplyVoucherResult` — tính tiền hàng, kiểm tra voucher, tính giá như đơn thật; ném `ArgumentException` khi giỏ sai hoặc sản phẩm không tồn tại.
+  - `enum DiscountKind { Percent, Fixed }`
+  - `record VoucherTerms(string Code, DiscountKind Kind, decimal Value, decimal? MaxDiscount)`
+  - `record VoucherUsability(bool IsUsable, string Message, VoucherTerms? Terms)`
+  - `List(): IReadOnlyList<VoucherView>`
+  - `Create(string code, string type, decimal value, decimal? min_order, decimal? max_discount, int quantity, DateTime? expires_at): VoucherView` — chuyển tiếp sang `Voucher.Create`.
+  - `CheckUsable(string? code, decimal subtotal, DateTime now): VoucherUsability` — mã không có thì "Mã không tồn tại".
+  - `Redeem(string code): void`
 
-### VoucherEvaluator
-- **File:** src/ShopApi/Services/VoucherEvaluator.cs
-- **Vai trò:** Kiểm tra voucher có dùng được cho một đơn không (tồn tại, hạn, lượt, đơn tối thiểu).
-- **Phụ thuộc:** Voucher (shared).
+### VoucherView, VoucherData, IVoucherRepository
+- **File:** src/ShopApi/Features/Vouchers/Application/VoucherContracts.cs
+- **Vai trò:** View trả ra ngoài; cổng lưu trữ bằng record dữ liệu (API-AD-6), feature tự đổi record ↔ aggregate (`VoucherMapping`, internal).
 - **Công khai:**
-  - `record VoucherCheck(bool IsValid, string Message)`
-  - `Check(Voucher? voucher, decimal subtotal, DateTime now): VoucherCheck`
-
-### VoucherLimits
-- **File:** src/ShopApi/Validation/VoucherLimits.cs
-- **Vai trò:** Hằng số giới hạn khi tạo voucher.
-- **Phụ thuộc:** không.
-- **Công khai:**
-  - `MinPercent`, `MaxPercent`, `MinFixedAmount`, `MaxFixedAmount`, `MaxDiscount`, `MaxQuantity`
-
-### VoucherValueByTypeAttribute
-- **File:** src/ShopApi/Validation/VoucherValueByTypeAttribute.cs
-- **Vai trò:** Khoảng hợp lệ của `Value` phụ thuộc `Type` (% hoặc số tiền).
-- **Phụ thuộc:** VoucherLimits, VoucherType (shared).
-- **Công khai:**
-  - `[VoucherValueByType]`
-
-### Trang Thêm voucher
-- **File:** src/ShopApi/wwwroot/vouchers.html
-- **Vai trò:** Form tạo voucher và bảng danh sách.
-- **Phụ thuộc:** common.js, site.css (shared); `GET/POST /api/vouchers`.
-- **Công khai:** trang `/vouchers.html`.
+  - `record VoucherView(Code, Type, Value, MinOrder, MaxDiscount, Quantity, Used, ExpiresAt)` — Type dạng chuỗi.
+  - `record VoucherData(Code, Type, Value, MinOrder, MaxDiscount, Quantity, Used, ExpiresAt)` — Type dạng chuỗi.
+  - `IVoucherRepository`: `GetAll(): IReadOnlyList<VoucherData>`, `Find(code): VoucherData?`, `Add(VoucherData)`, `Update(VoucherData)`
 
 ### Test
-- **File:** tests/ShopApi.Tests/VoucherCreationTests.cs, VoucherEvaluatorTests.cs, VoucherRequestAttributeTests.cs, VoucherTestBase.cs
-- **Vai trò:** TDD cho luật tạo voucher, điều kiện dùng voucher, attribute trên DTO.
-- **Công khai:**
-  - `FixedTimeProvider(DateTime utcNow)`, `VoucherTestBase` — đồng hồ cố định và file dữ liệu tạm cho test.
+- **File:** tests/ShopApi.Tests/VoucherCreationTests.cs, VoucherEvaluatorTests.cs, VoucherTestBase.cs
+- **Vai trò:** TDD cho luật tạo và luật dùng qua `IVoucherServices`, dữ liệu trong bộ nhớ.
+- **Công khai:** `FixedTimeProvider(DateTime utcNow)`, `InMemoryVoucherRepository(params VoucherData[])`, `VoucherTestBase`.
 
 ## Lệch thiết kế

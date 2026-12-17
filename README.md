@@ -4,7 +4,7 @@ Project minh hoạ cho seminar "Phát triển phần mềm với AI agent: giớ
 
 ## Bài toán
 
-Một shop nhỏ (trang HTML + ASP.NET Core 9 Web API dùng Controller), dữ liệu lưu trong **một file JSON** ở backend (`src/ShopApi/App_Data/shop.json`).
+Một shop nhỏ (trang HTML + ASP.NET Core 9 Web API dùng Controller), dữ liệu lưu trong **một file JSON** ở backend (`src/ShopApi/Database/shop.json`).
 
 Ba tính năng:
 
@@ -84,7 +84,7 @@ Ba tính năng:
 | `test-driven-development` | Thêm test theo vòng red → green → refactor | TDD là quy tắc viết code, không phải unit test |
 | `behavior-driven-development` | Thêm BDD (Gherkin, Reqnroll) cho luồng nghiệp vụ qua API, TDD cho logic hệ thống | BDD thống nhất kết quả nghiệm thu trước khi làm |
 | `spec-driven-development` | Thêm spec, ngôn ngữ chung, `CLAUDE.md`, hook feedback loop | SDD + feedback loop cho agent |
-| `deep-module` | Refactor thành module sâu (`private set`, luật nằm trong chính đối tượng) | Code dễ kiểm thử, module sâu vs nông |
+| `architecture` | Refactor thành module sâu (`private set`, luật nằm trong chính đối tượng) | Code dễ kiểm thử, module sâu vs nông |
 
 ## Skill và agent cho Claude Code (`.claude/`)
 
@@ -111,10 +111,10 @@ dotnet run --project src/ShopApi
 
 Mở địa chỉ in ra ở console. Muốn đổi nơi lưu file: đặt cấu hình `DataFile`.
 
-Repo có sẵn dữ liệu mặc định ở `src/ShopApi/App_Data/shop.json` (4 mặt hàng mẫu, chưa có voucher và đơn hàng), nên chạy được ngay không cần chuẩn bị gì. Khi dùng app, file này bị ghi đè bằng dữ liệu bạn tạo. Muốn quay về dữ liệu mặc định:
+Repo có sẵn dữ liệu mặc định ở `src/ShopApi/Database/shop.json` (4 mặt hàng mẫu, chưa có voucher và đơn hàng), nên chạy được ngay không cần chuẩn bị gì. Khi dùng app, file này bị ghi đè bằng dữ liệu bạn tạo. Muốn quay về dữ liệu mặc định:
 
 ```
-git checkout -- src/ShopApi/App_Data/shop.json
+git checkout -- src/ShopApi/Database/shop.json
 ```
 
 ## Quy ước viết BDD (Reqnroll)
@@ -159,7 +159,7 @@ dotnet test
 
 Chạy cả hai bộ: `tests/ShopApi.Tests` (TDD, logic hệ thống) và `tests/ShopApi.Behavior` (BDD, tình huống Gherkin qua API). Chạy riêng một bộ: `dotnet test tests/ShopApi.Behavior`. Lọc theo tên: `dotnet test --filter "FullyQualifiedName~VipRules"`.
 
-Test không cần chạy app và không đụng vào `App_Data/shop.json`: mỗi test dùng file dữ liệu tạm riêng. Nếu app đang chạy bằng `dotnet run` và khoá file build thì thêm `-o <thư mục khác>`, ví dụ `dotnet test tests/ShopApi.Tests -o D:\temp\testout`.
+Test không cần chạy app và không đụng vào `Database/shop.json`: mỗi test dùng file dữ liệu tạm riêng. Nếu app đang chạy bằng `dotnet run` và khoá file build thì thêm `-o <thư mục khác>`, ví dụ `dotnet test tests/ShopApi.Tests -o D:\temp\testout`.
 ## Điểm yếu cố ý của nhánh `main`
 
 Logic tính giảm giá bị chép ở hai nơi (`VoucherService.Apply` và `OrderService.Create`) và hai nơi kiểm tra không giống nhau.
@@ -259,7 +259,7 @@ Phần logic hệ thống (tính giá, kiểm tra voucher, giới hạn giỏ h�
 
 Lưu ý: nhánh `main` đã có sẵn các dấu hiệu tương tự (ví dụ logic tính giảm giá chép ở hai nơi, mỗi service tự đọc và ghi file dữ liệu), và repo hiện chưa có bộ thiết kế nào trong `.claude/feature/`. Các skill `arch-*` trong `.claude/` là công cụ để soạn thiết kế, giúp agent code theo thiết kế và rà soát sai phạm.
 
-### Vấn đề 4: Module sâu, kiến trúc codebase (nhánh `deep-module`)
+### Vấn đề 4: Module sâu, kiến trúc codebase (nhánh `architecture`)
 
 **Vấn đề.** Khi nghiệp vụ phát triển và tính năng mới liên tục được thêm vào, code phình to rất nhanh nếu không được quy hoạch. Các biểu hiện thường gặp:
 

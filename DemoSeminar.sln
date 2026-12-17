@@ -13,6 +13,108 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ShopApi.Tests", "tests\Shop
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ShopApi.Behavior", "tests\ShopApi.Behavior\ShopApi.Behavior.csproj", "{A50D86FA-4327-48A3-AD94-39418CAA32E9}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = ".claude", ".claude", "{DA7745FC-67E7-48C1-95A4-DE9EC2536FF9}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "agents", "agents", "{D6DEFAF4-5901-4E00-BBDA-2C1EBB219EB4}"
+	ProjectSection(SolutionItems) = preProject
+		.claude\agents\arch-checker.md = .claude\agents\arch-checker.md
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "feature", "feature", "{2E7B395D-3B01-46FF-B1E4-3B9017CE2CDC}"
+	ProjectSection(SolutionItems) = preProject
+		.claude\feature\CLAUDE.md = .claude\feature\CLAUDE.md
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "api-module", "api-module", "{B2FD93BA-F4FB-4ED9-BD97-89657C7D02C4}"
+	ProjectSection(SolutionItems) = preProject
+		.claude\feature\api-module\architecture-design.md = .claude\feature\api-module\architecture-design.md
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "customer-care", "customer-care", "{E8F78D60-7370-4DB4-926E-0BA832CDFB87}"
+	ProjectSection(SolutionItems) = preProject
+		.claude\feature\customer-care\architecture-design.md = .claude\feature\customer-care\architecture-design.md
+		.claude\feature\customer-care\business.md = .claude\feature\customer-care\business.md
+		.claude\feature\customer-care\codebase.md = .claude\feature\customer-care\codebase.md
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "order", "order", "{679F91CD-A1AC-4736-82A2-DEFA35B58A84}"
+	ProjectSection(SolutionItems) = preProject
+		.claude\feature\order\architecture-design.md = .claude\feature\order\architecture-design.md
+		.claude\feature\order\business.md = .claude\feature\order\business.md
+		.claude\feature\order\codebase.md = .claude\feature\order\codebase.md
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "product", "product", "{F23C98BA-0D7F-4BA1-9E56-477A813B6B9D}"
+	ProjectSection(SolutionItems) = preProject
+		.claude\feature\product\architecture-design.md = .claude\feature\product\architecture-design.md
+		.claude\feature\product\business.md = .claude\feature\product\business.md
+		.claude\feature\product\codebase.md = .claude\feature\product\codebase.md
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "shared", "shared", "{F0C53D98-BAE0-492A-A21D-AC7707EC5BC0}"
+	ProjectSection(SolutionItems) = preProject
+		.claude\feature\shared\architecture-design.md = .claude\feature\shared\architecture-design.md
+		.claude\feature\shared\codebase.md = .claude\feature\shared\codebase.md
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "voucher", "voucher", "{4BE88160-11DC-4DC2-9954-6DDAA78128F5}"
+	ProjectSection(SolutionItems) = preProject
+		.claude\feature\voucher\architecture-design.md = .claude\feature\voucher\architecture-design.md
+		.claude\feature\voucher\business.md = .claude\feature\voucher\business.md
+		.claude\feature\voucher\codebase.md = .claude\feature\voucher\codebase.md
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "skills", "skills", "{DCA1E845-72A8-4D6F-92D2-25141F2FD867}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "arch-check", "arch-check", "{356E51B7-696C-4891-A1B6-A396D9749472}"
+	ProjectSection(SolutionItems) = preProject
+		.claude\skills\arch-check\SKILL.md = .claude\skills\arch-check\SKILL.md
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "arch-design", "arch-design", "{59F2D444-B88F-4026-999D-FF54317A7861}"
+	ProjectSection(SolutionItems) = preProject
+		.claude\skills\arch-design\SKILL.md = .claude\skills\arch-design\SKILL.md
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "assets", "assets", "{108FF797-5F1E-46E5-B898-2CB294868AA3}"
+	ProjectSection(SolutionItems) = preProject
+		.claude\skills\arch-design\assets\architecture-design.md = .claude\skills\arch-design\assets\architecture-design.md
+		.claude\skills\arch-design\assets\business.md = .claude\skills\arch-design\assets\business.md
+		.claude\skills\arch-design\assets\CLAUDE.md = .claude\skills\arch-design\assets\CLAUDE.md
+		.claude\skills\arch-design\assets\codebase.md = .claude\skills\arch-design\assets\codebase.md
+		.claude\skills\arch-design\assets\glossary.md = .claude\skills\arch-design\assets\glossary.md
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "references", "references", "{CECB79A6-01A4-4A35-BA30-B2A104B3C8EC}"
+	ProjectSection(SolutionItems) = preProject
+		.claude\skills\arch-design\references\feature-file.md = .claude\skills\arch-design\references\feature-file.md
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "arch-follow", "arch-follow", "{29415009-783F-417F-8A7E-907560BA3926}"
+	ProjectSection(SolutionItems) = preProject
+		.claude\skills\arch-follow\SKILL.md = .claude\skills\arch-follow\SKILL.md
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "arch-init", "arch-init", "{6ABB9C3F-5331-4BC4-AE39-1E60BA3E49F5}"
+	ProjectSection(SolutionItems) = preProject
+		.claude\skills\arch-init\SKILL.md = .claude\skills\arch-init\SKILL.md
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "c-bdd-tdd", "c-bdd-tdd", "{2F79A1E6-A841-4BA8-9CE4-8DD8642EC8B1}"
+	ProjectSection(SolutionItems) = preProject
+		.claude\skills\c-bdd-tdd\SKILL.md = .claude\skills\c-bdd-tdd\SKILL.md
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "grilling", "grilling", "{0FE35B81-FFFA-4F42-8418-13A95B7F594C}"
+	ProjectSection(SolutionItems) = preProject
+		.claude\skills\grilling\SKILL.md = .claude\skills\grilling\SKILL.md
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "grill-me", "grill-me", "{77BD1B9C-6476-460B-9F55-FDC5ECE429BD}"
+	ProjectSection(SolutionItems) = preProject
+		.claude\skills\grill-me\SKILL.md = .claude\skills\grill-me\SKILL.md
+	EndProjectSection
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -64,6 +166,24 @@ Global
 		HideSolutionNode = FALSE
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
+		{D6DEFAF4-5901-4E00-BBDA-2C1EBB219EB4} = {DA7745FC-67E7-48C1-95A4-DE9EC2536FF9}
+		{2E7B395D-3B01-46FF-B1E4-3B9017CE2CDC} = {DA7745FC-67E7-48C1-95A4-DE9EC2536FF9}
+		{B2FD93BA-F4FB-4ED9-BD97-89657C7D02C4} = {2E7B395D-3B01-46FF-B1E4-3B9017CE2CDC}
+		{E8F78D60-7370-4DB4-926E-0BA832CDFB87} = {2E7B395D-3B01-46FF-B1E4-3B9017CE2CDC}
+		{679F91CD-A1AC-4736-82A2-DEFA35B58A84} = {2E7B395D-3B01-46FF-B1E4-3B9017CE2CDC}
+		{F23C98BA-0D7F-4BA1-9E56-477A813B6B9D} = {2E7B395D-3B01-46FF-B1E4-3B9017CE2CDC}
+		{F0C53D98-BAE0-492A-A21D-AC7707EC5BC0} = {2E7B395D-3B01-46FF-B1E4-3B9017CE2CDC}
+		{4BE88160-11DC-4DC2-9954-6DDAA78128F5} = {2E7B395D-3B01-46FF-B1E4-3B9017CE2CDC}
+		{DCA1E845-72A8-4D6F-92D2-25141F2FD867} = {DA7745FC-67E7-48C1-95A4-DE9EC2536FF9}
+		{356E51B7-696C-4891-A1B6-A396D9749472} = {DCA1E845-72A8-4D6F-92D2-25141F2FD867}
+		{59F2D444-B88F-4026-999D-FF54317A7861} = {DCA1E845-72A8-4D6F-92D2-25141F2FD867}
+		{108FF797-5F1E-46E5-B898-2CB294868AA3} = {59F2D444-B88F-4026-999D-FF54317A7861}
+		{CECB79A6-01A4-4A35-BA30-B2A104B3C8EC} = {59F2D444-B88F-4026-999D-FF54317A7861}
+		{29415009-783F-417F-8A7E-907560BA3926} = {DCA1E845-72A8-4D6F-92D2-25141F2FD867}
+		{6ABB9C3F-5331-4BC4-AE39-1E60BA3E49F5} = {DCA1E845-72A8-4D6F-92D2-25141F2FD867}
+		{2F79A1E6-A841-4BA8-9CE4-8DD8642EC8B1} = {DCA1E845-72A8-4D6F-92D2-25141F2FD867}
+		{0FE35B81-FFFA-4F42-8418-13A95B7F594C} = {DCA1E845-72A8-4D6F-92D2-25141F2FD867}
+		{77BD1B9C-6476-460B-9F55-FDC5ECE429BD} = {DCA1E845-72A8-4D6F-92D2-25141F2FD867}
 		{78392C1D-DF2E-451F-BAD8-3F94019288EB} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 		{E846958D-D905-4CED-A536-929FBB292C58} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 		{A50D86FA-4327-48A3-AD94-39418CAA32E9} = {0AB3BF05-4346-4AA6-1389-037BE0695223}

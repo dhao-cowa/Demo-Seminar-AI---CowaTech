@@ -83,7 +83,7 @@ Ba tính năng:
 | `main` | Bài toán gốc, **chưa có test**, module "nông" (mọi trường `public set`, luật nằm rải ở các service) | Code viết nhanh, chưa kiểm chứng |
 | `test-driven-development` | Thêm test theo vòng red → green → refactor | TDD là quy tắc viết code, không phải unit test |
 | `behavior-driven-development` | Thêm BDD (Gherkin, Reqnroll) cho luồng nghiệp vụ qua API, TDD cho logic hệ thống | BDD thống nhất kết quả nghiệm thu trước khi làm |
-| `bdd-tdd-sdd` | Thêm spec, ngôn ngữ chung, `CLAUDE.md`, hook feedback loop | SDD + feedback loop cho agent |
+| `spec-driven-development` | Thêm spec, ngôn ngữ chung, `CLAUDE.md`, hook feedback loop | SDD + feedback loop cho agent |
 | `deep-module` | Refactor thành module sâu (`private set`, luật nằm trong chính đối tượng) | Code dễ kiểm thử, module sâu vs nông |
 
 ## Skill và agent cho Claude Code (`.claude/`)
@@ -237,7 +237,7 @@ Lưu ý: bộ quy tắc này đã thay đổi yêu cầu cũ (ví dụ trước 
 
 Phần logic hệ thống (tính giá, kiểm tra voucher, giới hạn giỏ hàng, luật VIP) được kiểm bằng TDD ở `tests/ShopApi.Tests`. Các quy ước tôi tự chọn khi đề còn mơ hồ nằm trong mục "Quy tắc nghiệp vụ (đề bài)" ở trên, để BA xác nhận.
 
-### Vấn đề 3: SDD (nhánh `bdd-tdd-sdd`)
+### Vấn đề 3: SDD (nhánh `spec-driven-development`)
 
 **Vấn đề.** Agent viết code (vibe coding) không tuân thủ kiến trúc của dự án ngay từ đầu, và dev không dọn dẹp hoặc không review kỹ phần code do agent tạo ra. Vòng lặp xấu diễn ra như sau:
 

@@ -82,7 +82,7 @@ Ba tính năng:
 |---|---|---|
 | `main` | Bài toán gốc, **chưa có test**, module "nông" (mọi trường `public set`, luật nằm rải ở các service) | Code viết nhanh, chưa kiểm chứng |
 | `test-driven-development` | Thêm test theo vòng red → green → refactor | TDD là quy tắc viết code, không phải unit test |
-| `behavior-driven-development` | Thêm BDD (Gherkin, Xunit.Gherkin.Quick) cho luồng nghiệp vụ qua API, TDD cho logic hệ thống | BDD thống nhất kết quả nghiệm thu trước khi làm |
+| `behavior-driven-development` | Thêm BDD (Gherkin, Reqnroll) cho luồng nghiệp vụ qua API, TDD cho logic hệ thống | BDD thống nhất kết quả nghiệm thu trước khi làm |
 | `bdd-tdd-sdd` | Thêm spec, ngôn ngữ chung, `CLAUDE.md`, hook feedback loop | SDD + feedback loop cho agent |
 | `deep-module` | Refactor thành module sâu (`private set`, luật nằm trong chính đối tượng) | Code dễ kiểm thử, module sâu vs nông |
 
@@ -117,9 +117,9 @@ Repo có sẵn dữ liệu mặc định ở `src/ShopApi/App_Data/shop.json` (4
 git checkout -- src/ShopApi/App_Data/shop.json
 ```
 
-## Quy ước viết BDD (Xunit.Gherkin.Quick)
+## Quy ước viết BDD (Reqnroll)
 
-Các tình huống BDD chạy bằng thư viện [Xunit.Gherkin.Quick](https://github.com/ttutisani/xunit.gherkin.quick) (xUnit 2.x): mỗi file `.feature` có một class C# cùng tên, mỗi tình huống là một test xUnit. Phần phong cách Gherkin lấy từ hướng dẫn [Better Gherkin](https://cucumber.io/docs/bdd/better-gherkin/) của Cucumber và [Gherkin Reference](https://docs.reqnroll.net/latest/gherkin/gherkin-reference.html).
+Các tình huống BDD chạy bằng [Reqnroll](https://reqnroll.net/) (gói `Reqnroll.xUnit`, chạy trên xUnit 2.x). Khi build, Reqnroll sinh code-behind từ mỗi file `.feature` (nằm trong `obj/`, không đưa vào git); mỗi tình huống là một test xUnit. Phần phong cách Gherkin lấy từ hướng dẫn [Better Gherkin](https://cucumber.io/docs/bdd/better-gherkin/) của Cucumber và [Gherkin Reference](https://docs.reqnroll.net/latest/gherkin/gherkin-reference.html).
 
 **File `.feature`** (thư mục `tests/ShopApi.Behavior/Features/`)
 - Từ khoá tiếng Anh (`Feature`, `Background`, `Scenario`, `Scenario Outline`, `Examples`, `Given`, `When`, `Then`, `And`), nội dung viết bằng ngôn ngữ nghiệp vụ (tiếng Việt). Không dùng `# language:`.
@@ -129,20 +129,28 @@ Các tình huống BDD chạy bằng thư viện [Xunit.Gherkin.Quick](https://g
 - Viết cái gì thay vì làm thế nào: không nhắc URL, JSON, mã HTTP trong câu. Chi tiết kỹ thuật nằm trong code của step.
 - Chỉ một `Feature` mỗi file. Comment `#` đứng đầu dòng. Phần mô tả đặt ngay dưới `Feature:`.
 - Tên tình huống dạng "điều kiện → kết quả". Tên file tiếng Anh kebab-case.
-- File `.feature` được copy ra thư mục chạy test (cấu hình `CopyToOutputDirectory` trong `.csproj`).
 
-**Class feature** (cùng thư mục `Features/`)
-- Mỗi file `.feature` có một class cùng tên (`order-limits.feature` ↔ `OrderLimitsFeature.cs`, `order-pricing.feature` ↔ `OrderPricingFeature.cs`, `insufficient-stock.feature` ↔ `InsufficientStockFeature.cs`, `vip-customers.feature` ↔ `VipCustomersFeature.cs`). Class gắn `[FeatureFile("./Features/xxx.feature")]`, kế thừa `ShopFeatureBase`, chứa các step chỉ feature đó dùng.
-- Step dùng chung (dựng mặt hàng và voucher, đặt đơn, thời gian trôi, đơn được nhận hay bị từ chối, tồn kho, lượt voucher) nằm trong class cha `ShopFeatureBase`.
-- Nội dung `[Given]`, `[When]`, `[Then]` là regex .NET của câu step, không gồm từ khoá. Số tham số của hàm bằng số nhóm bắt `( )`, cộng một `DataTable` (đứng cuối) nếu step có bảng. `DataTable` là kiểu của thư viện Gherkin và dòng đầu là tiêu đề cột; hàm `Rows(table)` trong `Support/GherkinHelpers.cs` đọc bảng theo tên cột.
-- **Thư viện ghép step theo từ khoá:** câu viết với `And` chỉ khớp hàm có `[And]`. Vì vậy mỗi hàm step có thêm một attribute `[And]` cùng regex với `[Given]`/`[When]`/`[Then]` của nó. Thiếu `[And]` thì tình huống báo "Cannot match any method with step".
+**Step definition** (thư mục `tests/ShopApi.Behavior/StepDefinitions/`)
+- **Step chia theo miền nghiệp vụ, không theo file `.feature`.** Mỗi class gắn `[Binding]`, chứa các step nói về cùng một đối tượng nghiệp vụ, dùng lại được cho mọi feature:
+  - `ProductSteps.cs`: dựng mặt hàng, tồn kho.
+  - `VoucherSteps.cs`: tạo voucher, xem trước voucher, số lượt đã dùng.
+  - `OrderSteps.cs`: các kiểu đặt đơn, kho báo lệch số liệu, đơn được nhận / bị từ chối / bị đánh dấu lỗi.
+  - `InvoiceSteps.cs`: các khoản tiền của hoá đơn.
+  - `CustomerCareSteps.cs`: màn hình chăm sóc khách hàng (đơn lỗi, khách VIP).
+  - `TimeSteps.cs`: thời gian trôi.
+- Viết feature mới thì **dùng lại câu step có sẵn trước**. Câu mới thì đặt vào class của miền mà câu đó nói tới (ví dụ câu về voucher vào `VoucherSteps`), không tạo class theo tên feature.
+- **Step definition của Reqnroll là toàn cục**: file `.feature` nào cũng dùng được step của mọi class `[Binding]`, nên không viết hai step trùng câu (báo "Ambiguous step definition"). Tên class chỉ để dễ tìm, không giới hạn phạm vi.
+- Nội dung `[Given]`, `[When]`, `[Then]` là [Cucumber expression](https://docs.reqnroll.net/latest/automation/cucumber-expressions.html), không gồm từ khoá: `{string}` khớp chuỗi trong ngoặc kép, `{int}` khớp số nguyên. Chỗ cần regex (ví dụ chọn một trong vài từ, số tiền `1.600.000đ`) thì viết regex .NET bắt đầu bằng `^` và kết thúc bằng `$`.
+- Số tham số của hàm bằng số tham số trong câu step, cộng một `DataTable` (đứng cuối) nếu step có bảng. `DataTable` là kiểu của Reqnroll, có `Header` (tên cột) và `Rows` (dòng dữ liệu); hàm `Rows(table)` trong `Support/GherkinHelpers.cs` đọc bảng thành các dòng tra theo tên cột.
+- **`And`/`But` dùng lại từ khoá của step đứng trước**, nên mỗi hàm chỉ cần attribute `[Given]`, `[When]` hoặc `[Then]`, không có `[And]`.
 - Một hành động dùng ở cả `Given` và `When` thì gắn nhiều attribute lên một hàm, với câu khác nhau ("đặt đơn" cho `When`, "đã đặt đơn" cho `Given`).
-- Mỗi hàm step viết theo **Arrange - Act - Assert** giống test ở `tests/ShopApi.Tests`, có comment `// Arrange`, `// Act`, `// Assert`: Arrange đọc tham số và bảng của step; Act gọi một hành động lên ứng dụng (hoặc đọc kết quả của hành động gần nhất); Assert chỉ có ở step `Then`. Step `Given` và `When` chỉ có Arrange và Act. Tên hàm tiếng Anh, comment tiếng Việt dạng `/* */`.
-- Mỗi tình huống là một test riêng nên có một đối tượng class mới: `ShopDriver` (file dữ liệu tạm và đồng hồ giả riêng) được tạo trong class cha và dọn trong `Dispose`.
+- Hàm step viết **gọn** theo project mẫu `ReqnrollDemo` (`CartSteps`): tên hàm tiếng Anh có tiền tố từ khoá (`GivenXxx`, `WhenXxx`, `ThenXxx`), không comment `// Arrange`, `// Act`, `// Assert`. Step một câu lệnh viết dạng biểu thức `=>`; step `Then` thì dựng dữ liệu cần so ở đầu hàm rồi `Assert`. Comment tiếng Việt dạng `/* */`, chỉ ghi chỗ không hiển nhiên.
+- **Context injection:** trạng thái dùng chung giữa các step không để trong biến static mà tiêm qua constructor. `ShopDriver` (file dữ liệu tạm và đồng hồ giả riêng) được Reqnroll tạo mới cho mỗi tình huống, dùng chung cho mọi class `[Binding]` trong tình huống đó và tự `Dispose` khi tình huống kết thúc.
 - Hàm step bất đồng bộ trả về `Task`.
 
 **File `*.feature.cs`**
-- Project không dùng Reqnroll. Nếu extension Reqnroll của Visual Studio tự sinh file `*.feature.cs` cạnh file `.feature` thì các file đó bị loại khỏi biên dịch (`<Compile Remove>` trong `.csproj`) và bị `.gitignore` chặn. Không đưa chúng vào git.
+- Reqnroll sinh các file này khi build, không sửa tay và không đưa vào git (`.gitignore` đã chặn). Khi đổi từ thư viện khác sang Reqnroll hoặc đổi cấu hình, xoá `bin/` và `obj/` của project trước khi build lại: bản `.feature` cũ còn sót trong `bin/` sẽ bị Reqnroll nhặt thêm và mỗi tình huống chạy hai lần.
+
 ## Chạy test
 
 ```

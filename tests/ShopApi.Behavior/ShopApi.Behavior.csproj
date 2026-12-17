@@ -11,33 +11,19 @@
     <PackageReference Include="coverlet.collector" Version="6.0.4" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="9.0.23" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="Reqnroll.xUnit" Version="3.3.4" />
     <PackageReference Include="xunit" Version="2.9.3" />
-    <PackageReference Include="Xunit.Gherkin.Quick" Version="4.6.0" />
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
   </ItemGroup>
 
   <ItemGroup>
     <Using Include="Xunit" />
     <Using Include="System.Net" />
+    <Using Include="Reqnroll" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\ShopApi\ShopApi.csproj" />
-  </ItemGroup>
-
-  <!-- Xunit.Gherkin.Quick đọc file .feature từ thư mục chạy test, nên phải copy ra cùng bản build. -->
-  <ItemGroup>
-    <None Update="Features\**\*.feature">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-  </ItemGroup>
-
-  <!--
-    Extension Reqnroll của Visual Studio có thể tự sinh *.feature.cs cạnh file .feature. Project này dùng
-    Xunit.Gherkin.Quick (không dùng Reqnroll) nên các file đó không được biên dịch.
-  -->
-  <ItemGroup>
-    <Compile Remove="Features\**\*.feature.cs" />
   </ItemGroup>
 
 </Project>
